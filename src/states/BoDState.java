@@ -26,7 +26,8 @@ public class BoDState implements State {
 
   public BoDState(App app) {
     this.app = app;
-    // Three buttons, Build to enter Editor State, Download to enter Downloader State, and Return to return to Menu State
+    // Three buttons, Build to enter Editor State, Download to enter Downloader
+    // State, and Return to return to Menu State
     entities.add(new Button("Build", () -> app.changeState(new EditorState(app))));
     entities.add(new Button("Download", () -> app.changeState(new DownloaderState(app))));
     entities.add(new Button("Return", () -> app.changeState(new MenuState(app))));
@@ -38,7 +39,7 @@ public class BoDState implements State {
     for (Entity entity : entities)
       entity.update(deltaTime);
 
-    // Escape quits from the main menu; Escape in GameState returns here.
+    // Escape quits from the main menu, Escape in GameState returns here
     if (input.wasPressed(KeyEvent.VK_ESCAPE)) {
       System.exit(0);
       return;
@@ -51,7 +52,6 @@ public class BoDState implements State {
       selectedIndex = (selectedIndex + 1) % entities.size();
     }
 
-    // Move selection when the mouse actually moves, rather than every frame.
     if (input.wasMouseMoved()) {
       for (int i = 0; i < entities.size(); i++) {
         if (buttonAt(i).isHovered(input)) {
@@ -61,7 +61,6 @@ public class BoDState implements State {
       }
     }
 
-    // Mouse click must begin and end over the same button
     for (int i = 0; i < entities.size(); i++) {
       if (buttonAt(i).wasClicked(input)) {
         selectedIndex = i;
@@ -90,7 +89,7 @@ public class BoDState implements State {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setColor(Color.WHITE);
     g.setFont(new Font("SansSerif", Font.BOLD, 48));
-    drawCentered(g, "Building", height / 2 -145);
+    drawCentered(g, "Building", height / 2 - 145);
     drawCentered(g, "OR", height / 2 - 105);
     drawCentered(g, "Downloading", height / 2 - 65);
 

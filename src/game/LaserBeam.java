@@ -39,7 +39,6 @@ public class LaserBeam extends Entity {
 
   @Override
   public void update(float deltaTime) {
-    // Collision is recalculated by GameState
   }
 
   @Override
@@ -55,8 +54,8 @@ public class LaserBeam extends Entity {
     BufferedImage bodyTexture = hitGoal ? greenBodyTexture : redBodyTexture;
     BufferedImage endTexture = hitGoal ? greenEndTexture : redEndTexture;
 
-    // If no collision, extend far beyond the visible window GameState will clip the
-    // beam at the window border
+    // If no collision extend far beyond the visible window because GameState will
+    // clip the beam at the window border
     int length = hit
         ? Math.round((float) Math.hypot(endX - getX(), endY - getY()))
         : UNBLOCKED_BEAM_LENGTH;
@@ -76,44 +75,26 @@ public class LaserBeam extends Entity {
         int endWidth = Math.min(SPRITE_SIZE, length);
         int bodyWidth = hit ? Math.max(0, length - endWidth + END_HIT_OVERLAP) : length;
 
-        // Draw the laser beam unblocked beams continue until the window clips them
+        // Draw the laser beam
         g.drawImage(bodyTexture, 0, -SPRITE_SIZE / 2, bodyWidth + END_HIT_OVERLAP, SPRITE_SIZE, null);
 
-        // Only draw LaserEnd when an entity is hit
+        // Only draw laser end when an entity is hit
         if (hit) {
-
-          // IMPORTANT: This slightly shrinks the endpoint of the laser so it matches the
-          // width of the laser beam
-          int endHeight = SPRITE_SIZE;
-
-          // Draw the endpoint flipped horizontally
-          g.drawImage(endTexture, bodyWidth, -endHeight / 2, bodyWidth + endWidth, endHeight / 2, endTexture.getWidth(),
-              0, 0, endTexture.getHeight(), null);
+          g.drawImage(endTexture, bodyWidth, -SPRITE_SIZE / 2, bodyWidth + endWidth, SPRITE_SIZE / 2,
+              endTexture.getWidth(), 0, 0, endTexture.getHeight(), null);
         }
-
-      } else {
-        // Fallback rendering if textures are unavailable
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        g.setColor(hitGoal ? new Color(0, 255, 0, 70) : new Color(255, 0, 0, 70));
-        g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
-        g.draw(new Line2D.Float(0, 0, length, 0));
-
-        g.setColor(hitGoal ? Color.GREEN : Color.RED);
-        g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
-        g.draw(new Line2D.Float(0, 0, length, 0));
       }
-
     } finally {
       g.dispose();
     }
   }
 
+  // Ray-circle intersection algorithm, basically check if an entity was hit
+  // first, then check on a circle where specifically the entity was hit
   public void recalculateCollision(List<Entity> entities) {
     double angle = source.getRotationRadians() + Math.PI / 2;
 
+    // Laser slope
     float dx = (float) Math.cos(angle);
     float dy = (float) Math.sin(angle);
 
@@ -125,11 +106,10 @@ public class LaserBeam extends Entity {
 
     hitEntity = null;
 
+    // Loop through and find viable entities
     for (Entity entity : entities) {
-      if (entity == source
-          || !(entity instanceof RingEntity)
-          || (entity instanceof LoxNode
-              && !((LoxNode) entity).IsOn()))
+      if (entity == source || !(entity instanceof RingEntity)
+          || (entity instanceof LoxNode && !((LoxNode) entity).IsOn()))
         continue;
 
       RingEntity target = (RingEntity) entity;
@@ -137,6 +117,8 @@ public class LaserBeam extends Entity {
       float ox = target.getX() - startX;
       float oy = target.getY() - startY;
 
+      // Dot product to check if laser is within perpendicular distance of margin to
+      // consider a hit
       float projection = ox * dx + oy * dy;
       float distanceSquared = ox * ox + oy * oy - projection * projection;
       float radiusSquared = COLLISION_RADIUS * COLLISION_RADIUS;
@@ -144,6 +126,7 @@ public class LaserBeam extends Entity {
       if (distanceSquared > radiusSquared)
         continue;
 
+      // If there's a hit now we calculate a small offset based on a circle
       float offset = (float) Math.sqrt(Math.max(0f, radiusSquared - distanceSquared));
 
       float hitDistance = projection - offset;

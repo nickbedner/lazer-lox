@@ -28,7 +28,7 @@ public final class RingRotationAnimation {
 
     double t = elapsedSeconds / DURATION_SECONDS;
 
-    // Smoothstep: accelerate, then decelerate
+    // Smoothstep algorithm: accelerate then decelerate
     double eased = t * t * (3.0 - 2.0 * t);
 
     double angleStep = 2.0 * Math.PI / RingEntity.SLOTS;

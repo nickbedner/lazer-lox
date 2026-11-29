@@ -8,6 +8,7 @@ import graphics.TextureManager;
 import states.MenuState;
 
 import java.awt.Dimension;
+import java.awt.Window;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
@@ -32,6 +33,10 @@ public class App extends JPanel {
         changeState(new MenuState(this));
 
         Timer gameLoop = new Timer(FRAME_TIME, e -> {
+            Window window = SwingUtilities.getWindowAncestor(this);
+            if (window != null && window.isFocused())
+                inputManager.pollController();
+
             currentState.update(1.0f / TARGET_FPS, inputManager);
             inputManager.endFrame();
             repaint();
@@ -52,7 +57,7 @@ public class App extends JPanel {
     }
 
     public void changeState(State newState) {
-        currentState = Objects.requireNonNull(newState, "newState");
+        currentState = newState;
         // Clear input for transitining to new state
         inputManager.clearTransitions();
         repaint();

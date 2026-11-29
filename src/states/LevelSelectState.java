@@ -33,9 +33,9 @@ public class LevelSelectState implements State {
     entities.add(new Button("Return", () -> app.changeState(new MenuState(app))));
     entities.add(new Button("Prev Page", () -> app.changeState(new MenuState(app))));
     entities.add(new Button("Next Page", () -> app.changeState(new MenuState(app))));
-    for (int i = 0; i < levels; i ++) {
+    for (int i = 0; i < levels; i++) {
       int tmp = i;
-      //Remember level 0 is level 1!
+      // Remember level 0 is level 1!
       if (i < 9)
         entities.add(new Button("0" + (tmp + 1), () -> app.changeState(new GameState(app, tmp))));
       else
@@ -49,7 +49,7 @@ public class LevelSelectState implements State {
     for (Entity entity : entities)
       entity.update(deltaTime);
 
-    // Escape quits from the main menu; Escape in GameState returns here.
+    // Escape quits from the main menu, Escape in GameState returns here
     if (input.wasPressed(KeyEvent.VK_ESCAPE)) {
       System.exit(0);
       return;
@@ -62,7 +62,6 @@ public class LevelSelectState implements State {
       selectedIndex = (selectedIndex + 1) % entities.size();
     }
 
-    // Move selection when the mouse actually moves, rather than every frame.
     if (input.wasMouseMoved()) {
       for (int i = 0; i < entities.size(); i++) {
         if (buttonAt(i).isHovered(input)) {
@@ -72,7 +71,6 @@ public class LevelSelectState implements State {
       }
     }
 
-    // Mouse click must begin and end over the same button
     for (int i = 0; i < entities.size(); i++) {
       if (buttonAt(i).wasClicked(input)) {
         selectedIndex = i;
@@ -119,25 +117,27 @@ public class LevelSelectState implements State {
   }
 
   private void layoutButtons() {
-    //Normal Button Positioning
+    // Normal Button Positioning
     int x1 = (app.getWidth() - BUTTON_WIDTH) / 2;
-    //Grid Button Positioning
+    // Grid Button Positioning
     int x2 = (app.getWidth() - BUTTON_HEIGHT * 4 - BUTTON_GAP * 3) / 2;
     int y2 = (app.getHeight() - BUTTON_HEIGHT * 4 - BUTTON_GAP * 3) / 2 + 20;
     for (int i = 0; i < entities.size(); i++) {
-      //Normal Buttons are placed like any other menu
+      // Normal Buttons are placed like any other menu
       if (i == 0)
         buttonAt(i).setBounds(1, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
       else if (i == 1)
         buttonAt(i).setBounds(1, app.getHeight() - BUTTON_HEIGHT - 1, BUTTON_WIDTH, BUTTON_HEIGHT);
       else if (i == 2)
-        buttonAt(i).setBounds(app.getWidth() - BUTTON_WIDTH - 1, app.getHeight() - BUTTON_HEIGHT - 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+        buttonAt(i).setBounds(app.getWidth() - BUTTON_WIDTH - 1, app.getHeight() - BUTTON_HEIGHT - 1, BUTTON_WIDTH,
+            BUTTON_HEIGHT);
 
-      //Grid Buttons are placed in a grid.
+      // Grid Buttons are placed in a grid.
       else {
         int row = (i - 3) / 4;
         int col = (i - 3) % 4;
-        buttonAt(i).setBounds(x2 + col * (BUTTON_HEIGHT + BUTTON_GAP), y2 + row * (BUTTON_HEIGHT + BUTTON_GAP), BUTTON_HEIGHT, BUTTON_HEIGHT);
+        buttonAt(i).setBounds(x2 + col * (BUTTON_HEIGHT + BUTTON_GAP), y2 + row * (BUTTON_HEIGHT + BUTTON_GAP),
+            BUTTON_HEIGHT, BUTTON_HEIGHT);
       }
     }
   }

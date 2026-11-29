@@ -27,7 +27,7 @@ public class EditorState implements State {
   public EditorState(App app) {
     this.app = app;
     // One Button (WIP) to return to menu
-    //entities.add(new Button("Play", () -> app.changeState(new GameState(app))));
+    // entities.add(new Button("Play", () -> app.changeState(new GameState(app))));
     entities.add(new Button("Return", () -> app.changeState(new BoDState(app))));
   }
 
@@ -37,7 +37,7 @@ public class EditorState implements State {
     for (Entity entity : entities)
       entity.update(deltaTime);
 
-    // Escape quits from the main menu; Escape in GameState returns here.
+    // Escape quits from the main menu, Escape in GameState returns here
     if (input.wasPressed(KeyEvent.VK_ESCAPE)) {
       System.exit(0);
       return;
@@ -50,7 +50,6 @@ public class EditorState implements State {
       selectedIndex = (selectedIndex + 1) % entities.size();
     }
 
-    // Move selection when the mouse actually moves, rather than every frame.
     if (input.wasMouseMoved()) {
       for (int i = 0; i < entities.size(); i++) {
         if (buttonAt(i).isHovered(input)) {
@@ -60,7 +59,6 @@ public class EditorState implements State {
       }
     }
 
-    // Mouse click must begin and end over the same button
     for (int i = 0; i < entities.size(); i++) {
       if (buttonAt(i).wasClicked(input)) {
         selectedIndex = i;
@@ -69,7 +67,6 @@ public class EditorState implements State {
       }
     }
 
-    // Space to select a button
     if (input.wasPressed(KeyEvent.VK_ENTER) || input.wasPressed(KeyEvent.VK_SPACE))
       buttonAt(selectedIndex).activate();
   }

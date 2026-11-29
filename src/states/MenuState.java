@@ -38,7 +38,7 @@ public class MenuState implements State {
     for (Entity entity : entities)
       entity.update(deltaTime);
 
-    // Escape quits from the main menu; Escape in GameState returns here.
+    // Escape quits from the main menu, Escape in GameState returns here
     if (input.wasPressed(KeyEvent.VK_ESCAPE)) {
       System.exit(0);
       return;
@@ -51,7 +51,6 @@ public class MenuState implements State {
       selectedIndex = (selectedIndex + 1) % entities.size();
     }
 
-    // Move selection when the mouse actually moves, rather than every frame.
     if (input.wasMouseMoved()) {
       for (int i = 0; i < entities.size(); i++) {
         if (buttonAt(i).isHovered(input)) {
@@ -61,7 +60,6 @@ public class MenuState implements State {
       }
     }
 
-    // Mouse click must begin and end over the same button
     for (int i = 0; i < entities.size(); i++) {
       if (buttonAt(i).wasClicked(input)) {
         selectedIndex = i;

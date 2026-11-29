@@ -22,8 +22,8 @@ public class Button extends Entity {
 
   public Button(String label, Runnable action) {
     super(0, 0, 100.0f);
-    this.label = Objects.requireNonNull(label, "label");
-    this.action = Objects.requireNonNull(action, "action");
+    this.label = label;
+    this.action = action;
   }
 
   public void setBounds(int x, int y, int width, int height) {
@@ -59,7 +59,6 @@ public class Button extends Entity {
 
   @Override
   public void update(float deltaTime) {
-    // UI state and input are managed by MenuState for now.
   }
 
   @Override
