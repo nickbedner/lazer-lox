@@ -10,7 +10,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
-import java.util.Objects;
+//import java.util.Objects;
 
 public class Button extends Entity {
   private final String label;

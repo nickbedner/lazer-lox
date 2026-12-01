@@ -2,23 +2,20 @@ package game;
 
 public class WinChecker {
     private boolean megaCheck;
-    private boolean twoSideCheck;
+    //private boolean twoSideCheck;
     private boolean tunnelCheck;
     private boolean portalCheck;
-    private boolean toggleCheck;
     private boolean carryCheck;
 
     public WinChecker() {
-        this(false, false, false, false, false, false);
+        this(false, false, false, false);
     }
 
-    public WinChecker(boolean hasMega, boolean hasDouble, boolean hasTunnel, boolean hasPortal, boolean hasToggle,
-            boolean hasCarry) {
+    public WinChecker(boolean hasMega, boolean hasTunnel, boolean hasPortal, boolean hasCarry) {
         megaCheck = hasMega;
-        twoSideCheck = hasDouble;
+        //twoSideCheck = hasDouble;
         tunnelCheck = hasTunnel;
         portalCheck = hasPortal;
-        toggleCheck = hasToggle;
         carryCheck = hasCarry;
     }
 

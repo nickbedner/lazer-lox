@@ -117,8 +117,8 @@ public class LevelSelectState implements State {
   }
 
   private void layoutButtons() {
-    // Normal Button Positioning
-    int x1 = (app.getWidth() - BUTTON_WIDTH) / 2;
+    // Normal Button Positioning. Used by other states.
+    //int x1 = (app.getWidth() - BUTTON_WIDTH) / 2;
     // Grid Button Positioning
     int x2 = (app.getWidth() - BUTTON_HEIGHT * 4 - BUTTON_GAP * 3) / 2;
     int y2 = (app.getHeight() - BUTTON_HEIGHT * 4 - BUTTON_GAP * 3) / 2 + 20;
