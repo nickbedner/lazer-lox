@@ -5,6 +5,8 @@ import core.*;
 import game.*;
 import graphics.*;
 
+import ui.Button;
+
 import javax.swing.SwingUtilities;
 import java.awt.*;
 import java.awt.event.KeyEvent;
@@ -42,7 +44,6 @@ public class GameState implements State {
   private boolean megaLaser = false;
   private boolean portalPuzzle = false;
   private boolean togglePuzzle = false;
-  private boolean carryPuzzle = false;
   private boolean hasWon = false;
   private final int winTimerMax = 120;
   private int winTimer = 0;
@@ -57,19 +58,60 @@ public class GameState implements State {
   private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
   private boolean downloadingLevel = false;
 
+  //Game State Buttons
+  private static final int BUTTON_WIDTH = 100;
+  private static final int BUTTON_HEIGHT = 30;
+  private static final int BUTTON_GAP = 16;
+
+  private int btn_start = 0;
+  private int selectedIndex = 0;
+
   public GameState(App app, int level) {
     this.app = app;
     cLevelInd = level;
     setupLevel();
+    // Two buttons, play to enter game state and exit to quit program
+    btn_start = entities.size();
+
+    final List<Entity> btn_ents = new ArrayList<>();
+    btn_ents.add(new Button("Back", () -> app.changeState(new LevelSelectState(app))));
+    entities.addAll(btn_ents);
   }
 
   @Override
   public void update(float deltaTime, InputManager input) {
+    layoutButtons();
+    for (Entity entity : entities)
+      entity.update(deltaTime);
+
     updateGame(deltaTime, input);
+
+    if (input.wasMouseMoved()) {
+      for (int i = btn_start; i < entities.size(); i++) {
+        Button btn = buttonAt(i);
+        if (btn != null && btn.isHovered(input)) {
+          selectedIndex = i;
+          break;
+        }
+      }
+    }
+
+    for (int i = btn_start; i < entities.size(); i++) {
+      if (buttonAt(i).wasClicked(input)) {
+        selectedIndex = i;
+        buttonAt(i).activate();
+        return;
+      }
+    }
   }
 
   @Override
   public void render(Graphics2D g2d) {
+    buttonRender(g2d);
+    gameRender(g2d);
+  }
+
+  public void gameRender(Graphics2D g2d){
     // Background color
     g2d.setColor(new Color(255, 255, 255));
     g2d.fillRect(0, 0, app.getWidth(), app.getHeight());
@@ -127,8 +169,11 @@ public class GameState implements State {
             beamGraphics.dispose();
           }
 
-        } else {
-          entity.render(centered);
+        } else{
+          if (!(entity instanceof Button))
+            entity.render(centered);
+          else
+            entity.render(g2d);
         }
       }
 
@@ -139,6 +184,34 @@ public class GameState implements State {
     // Draw the selection right
     if (!hasWon)
       drawSelectedRing(g2d);
+  }
+
+
+  public void buttonRender(Graphics2D g) {
+    // Positions buttons on the screen
+    layoutButtons();
+    int width = app.getWidth();
+    int height = app.getHeight();
+
+    // Draws background blue
+    g.setColor(new Color(61, 88, 179));
+    g.fillRect(0, 0, width, height);
+
+    // Title text and font
+    //g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    //g.setColor(Color.WHITE);
+    //g.setFont(new Font("SansSerif", Font.BOLD, 48));
+    //drawCentered(g, "Back", height / 2 - 95);
+
+    // Update state of buttons using input manager
+    InputManager input = app.getInputManager();
+    for (int i = btn_start; i < entities.size(); i++)
+      buttonAt(i).setVisualState(i == selectedIndex, buttonAt(i).isHovered(input));
+
+    // Depth sort the entites so they render in the correct order
+    entities.sort((a, b) -> Float.compare(a.getZDepth(), b.getZDepth()));
+    for (int i = btn_start; i < entities.size(); i++)
+      buttonAt(i).render(g);
   }
 
   private void setupLevel() {
@@ -164,7 +237,6 @@ public class GameState implements State {
     megaLaser = false;
     portalPuzzle = false;
     togglePuzzle = levelParts[6].charAt(0) == '1';
-    carryPuzzle = levelParts[6].charAt(1) == '1';
     winTimer = 0;
     hasWon = false;
     selected_ring = 0;
@@ -377,4 +449,20 @@ public class GameState implements State {
         radius * 2, radius * 2);
   }
 
+  private Button buttonAt(int index) {
+    if (index > btn_start - 1)
+      return (Button) entities.get(index);
+    else return null;
+  }
+
+  private void layoutButtons() {
+    for (int i = btn_start; i < entities.size(); i++) {
+      buttonAt(i).setBounds(1, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+    }
+  }
+
+  /*private void drawCentered(Graphics2D g, String text, int y) {
+    FontMetrics fm = g.getFontMetrics();
+    g.drawString(text, (app.getWidth() - fm.stringWidth(text)) / 2, y);
+  }*/
 }
