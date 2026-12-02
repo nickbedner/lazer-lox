@@ -45,7 +45,7 @@ public class GameState implements State {
   private boolean portalPuzzle = false;
   private boolean togglePuzzle = false;
   private boolean hasWon = false;
-  private final int winTimerMax = 120;
+  private final int winTimerMax = 45;
   private int winTimer = 0;
 
   private int selected_ring = 0;
@@ -61,7 +61,7 @@ public class GameState implements State {
   //Game State Buttons
   private static final int BUTTON_WIDTH = 100;
   private static final int BUTTON_HEIGHT = 30;
-  private static final int BUTTON_GAP = 16;
+  //private static final int BUTTON_GAP = 16;
 
   private int btn_start = 0;
   private int selectedIndex = 0;
@@ -70,12 +70,6 @@ public class GameState implements State {
     this.app = app;
     cLevelInd = level;
     setupLevel();
-    // Two buttons, play to enter game state and exit to quit program
-    btn_start = entities.size();
-
-    final List<Entity> btn_ents = new ArrayList<>();
-    btn_ents.add(new Button("Back", () -> app.changeState(new LevelSelectState(app))));
-    entities.addAll(btn_ents);
   }
 
   @Override
@@ -283,6 +277,16 @@ public class GameState implements State {
         }
       }
     }
+    //3 Buttons:
+    //Back button renders during level. Returns player to level select.
+    //Levels button renders on win. Returns player to level select.
+    //Next button renders on win. Loads level after this level.
+    btn_start = entities.size();
+    final List<Entity> btn_ents = new ArrayList<>();
+    btn_ents.add(new Button("Back", () -> app.changeState(new LevelSelectState(app))));
+    btn_ents.add(new Button("Levels", () -> app.changeState(new LevelSelectState(app))));
+    btn_ents.add(new Button("Next", () -> this.loadNextLevel()));
+    entities.addAll(btn_ents);
 
     refreshLaserBeams();
     levelLoaded = true;
@@ -349,7 +353,7 @@ public class GameState implements State {
     if (input.wasPressed(KeyEvent.VK_L))
       loadLevelFromServer(1);
 
-    if (!hasWon) {
+    if (!hasWon && winTimer == 0) {
       if (ringRotation != null) {
         boolean completed = ringRotation.update(deltaTime);
 
@@ -363,19 +367,11 @@ public class GameState implements State {
       } else {
         doLevelInteract(input);
       }
-    } else {
+    } else if (winTimer > 0) {
       winTimer++;
       if (winTimer >= winTimerMax) {
-        winTimer = 0;
-        cLevelInd++;
-        currentLevel = "";
-        levelLoaded = false;
-        setupLevel();
-
-        if (!levelLoaded) {
-          app.changeState(new MenuState(app));
-          return;
-        }
+        hasWon = true;
+        winTimer = winTimerMax;
       }
     }
 
@@ -429,7 +425,19 @@ public class GameState implements State {
 
     if (wc.checkWin(goalRing, rings)) {
       System.out.println("Level Complete!");
-      hasWon = true;
+      winTimer = 1;
+    }
+  }
+
+  private void loadNextLevel(){
+    cLevelInd++;
+    currentLevel = "";
+    levelLoaded = false;
+    setupLevel();
+
+    if (!levelLoaded) {
+      app.changeState(new MenuState(app));
+      return;
     }
   }
 
@@ -457,7 +465,27 @@ public class GameState implements State {
 
   private void layoutButtons() {
     for (int i = btn_start; i < entities.size(); i++) {
-      buttonAt(i).setBounds(1, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+      int btn_ind = i - btn_start;
+      if (btn_ind == 0){
+        if (winTimer > 0)
+          buttonAt(i).setBounds(app.getWidth() * 3, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+        else
+          buttonAt(i).setBounds(1, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+      }
+      else if (btn_ind == 1){
+        if (hasWon)
+          buttonAt(i).setBounds(app.getWidth() / 2 - (int)(BUTTON_WIDTH * 1.75f), app.getHeight() / 2 - BUTTON_HEIGHT,
+          BUTTON_WIDTH, BUTTON_HEIGHT * 2);
+        else
+          buttonAt(i).setBounds(app.getWidth() * 3, app.getHeight() / 2, BUTTON_WIDTH, BUTTON_HEIGHT);
+      }
+      else if (btn_ind == 2){
+        if (hasWon)
+          buttonAt(i).setBounds(app.getWidth() / 2 + (int)(BUTTON_WIDTH * 0.75f), app.getHeight() / 2 - BUTTON_HEIGHT,
+          BUTTON_WIDTH, BUTTON_HEIGHT * 2);
+        else
+          buttonAt(i).setBounds(app.getWidth() * 3, app.getHeight() / 2, BUTTON_WIDTH, BUTTON_HEIGHT);
+      }
     }
   }
 
