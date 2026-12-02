@@ -247,21 +247,34 @@ public class GameState implements State {
       for (int slot = 0; slot < SLOTS; slot++) {
         LoxNode node = null;
         char type = (slot < levelParts[ring + 3].length()) ? levelParts[ring + 3].charAt(slot) : '0';
-
-        if (type >= '1' && type <= '3') {
-          node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true, slot,
-              type - '0', goalRing);
-          if (type == '3')
-            megaLaser = true;
-        } else if (type >= '4' && type <= '6') {
-          node = new Blocker(new Sprite(app.getTextureManager().getTexture("Blocker.png")), ring + 1, true, slot,
-              type - '0');
-          if (type == '5')
-            tunnelCount++;
-          if (type == '6')
-            portalPuzzle = true;
-        } else if (type != '0')
-          System.out.println("Unknown node type: " + type);
+        
+        switch(type){
+            case '1':
+              node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
+              slot, type - '0', goalRing);
+              break;
+            case '2':
+              node = new Laser(new Sprite(app.getTextureManager().getTexture("doubleLasperPointer.png")), ring + 1, true,
+              slot, type - '0', goalRing);
+              break;
+            case '3':
+              //node = new Laser(new Sprite(app.getTextureManager().getTexture("megaLasperPointer.png")), ring + 1, true,
+              //slot, type - '0', goalRing);
+              node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
+              slot, type - '0', goalRing);
+              megaLaser = true;
+              break;
+            case '4':
+              node = new Blocker(new Sprite(app.getTextureManager().getTexture("Blocker.png")), ring + 1, true,
+              slot, type - '0');
+              break;
+            case '5':
+              node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")), ring + 1, true,
+              slot, type - '0');
+              tunnelCount++;
+              break;
+        }
+        System.out.println("Unknown node type: " + type);
 
         rings[ring][slot] = node;
         if (node != null) {
@@ -488,9 +501,4 @@ public class GameState implements State {
       }
     }
   }
-
-  /*private void drawCentered(Graphics2D g, String text, int y) {
-    FontMetrics fm = g.getFontMetrics();
-    g.drawString(text, (app.getWidth() - fm.stringWidth(text)) / 2, y);
-  }*/
 }
