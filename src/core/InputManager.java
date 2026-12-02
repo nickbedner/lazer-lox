@@ -35,11 +35,17 @@ public class InputManager {
   public InputManager() {
     XInputDevice device = null;
 
-    if (XInputDevice.isAvailable()) {
+    boolean isWindows = System.getProperty("os.name")
+        .toLowerCase(java.util.Locale.ROOT)
+        .startsWith("windows");
+
+    if (isWindows) {
       try {
-        device = XInputDevice.getDeviceFor(0);
-      } catch (XInputNotLoadedException e) {
-        e.printStackTrace();
+        if (XInputDevice.isAvailable()) {
+          device = XInputDevice.getDeviceFor(0);
+        }
+      } catch (XInputNotLoadedException | LinkageError e) {
+        System.err.println("Controller unavailable: " + e.getMessage());
       }
     }
 
