@@ -434,7 +434,7 @@ public class GameState implements State {
   }
 
   private void checkForWin() {
-    WinChecker wc = new WinChecker(megaLaser, true, tunnelCount > 0, portalPuzzle);
+    WinChecker wc = new WinChecker(megaLaser, tunnelCount);
 
     if (wc.checkWin(goalRing, rings)) {
       System.out.println("Level Complete!");
