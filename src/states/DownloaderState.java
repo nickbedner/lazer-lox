@@ -28,13 +28,10 @@ public class DownloaderState implements State {
   private List<LevelService.Summary> rows = List.of();
   private int page = 0;
   private int selectedIndex = 0;
-<<<<<<< HEAD
   backGround bg;
 
-=======
   private boolean busy = false;
   private boolean hasNextPage = false;
->>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
 
   public DownloaderState(App app) {
     bg = new backGround(app.getWidth(), app.getHeight());
@@ -111,21 +108,13 @@ public class DownloaderState implements State {
 
   @Override
   public void render(Graphics2D g) {
-<<<<<<< HEAD
-    // Positions buttons on the screen
     int width = app.getWidth();
     int height = app.getHeight();
     bg.render(g, width, height);
-=======
->>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
+
     layoutButtons();
     updateButtons();
-    int width = app.getWidth();
-    int height = app.getHeight();
 
-    // Draws background blue
-    g.setColor(new Color(61, 88, 179));
-    g.fillRect(0, 0, width, height);
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setColor(Color.WHITE);
     g.setFont(new Font("SansSerif", Font.BOLD, 48));

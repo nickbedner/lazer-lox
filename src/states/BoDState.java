@@ -24,8 +24,7 @@ public class BoDState implements State {
   private final App app;
   private final List<Entity> entities = new ArrayList<>();
   private int selectedIndex = 0;
-backGround bg;
-
+  backGround bg;
 
   public BoDState(App app) {
     bg = new backGround(app.getWidth(), app.getHeight());
@@ -86,12 +85,6 @@ backGround bg;
     int height = app.getHeight();
     bg.render(g, width, height);
     layoutButtons();
-    int width = app.getWidth();
-    int height = app.getHeight();
-
-    // Draws background blue
-    g.setColor(new Color(61, 88, 179));
-    g.fillRect(0, 0, width, height);
 
     // Title text and font
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

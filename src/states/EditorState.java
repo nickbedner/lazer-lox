@@ -5,12 +5,6 @@ import core.InputManager;
 import core.LevelData;
 import core.LevelService;
 import core.State;
-<<<<<<< HEAD
-import game.Entity;
-import ui.Button;
-import graphics.backGround;
-=======
->>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
 
 import ui.Button;
 import ui.TextBox;
@@ -36,19 +30,12 @@ public class EditorState implements State {
   private static final int RING_SPACING = 39;
   private static final int SLOTS = 12;
   private static final Color INK = new Color(35, 44, 60);
-  private static final String[] TEXTURES = {"lasperPointer.png", "doubleLaserPointer.png", "MegaLaser.png",
-      "Blocker.png", "gate.png"};
+  private static final String[] TEXTURES = { "lasperPointer.png", "doubleLaserPointer.png", "MegaLaser.png",
+      "Blocker.png", "gate.png" };
   private static final Rectangle UPLOAD = new Rectangle(365, 290, 250, 42);
   private static final Rectangle BACK = new Rectangle(12, 12, 80, 30);
 
-
   private final App app;
-<<<<<<< HEAD
-  private final List<Entity> entities = new ArrayList<>();
-  private int selectedIndex = 0;
-  backGround bg;
-
-=======
   private final TextBox name = new TextBox("Untitled", 32);
   private final TextBox author = new TextBox("", 32);
   private final Button backButton;
@@ -61,10 +48,8 @@ public class EditorState implements State {
   private boolean toggle = false;
   private boolean busy = false;
   private String status = "";
->>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
 
   public EditorState(App app) {
-    bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
 
     // Start with empty rings, including the goal ring
@@ -111,15 +96,8 @@ public class EditorState implements State {
 
   @Override
   public void update(float deltaTime, InputManager input) {
-<<<<<<< HEAD
-    bg.update(deltaTime);
-    layoutButtons();
-    for (Entity entity : entities)
-      entity.update(deltaTime);
-=======
     if (busy)
       return;
->>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
 
     if (input.wasPressed(KeyEvent.VK_ESCAPE)) {
       app.changeState(new BoDState(app));
@@ -213,19 +191,10 @@ public class EditorState implements State {
   }
 
   @Override
-<<<<<<< HEAD
-  public void render(Graphics2D g) {
-    // Positions buttons on the screen
-    layoutButtons();
-    int width = app.getWidth();
-    int height = app.getHeight();
-    bg.render(g, width, height);
-=======
   public void render(Graphics2D original) {
     original.setColor(Color.WHITE);
     original.fillRect(0, 0, app.getWidth(), app.getHeight());
     Graphics2D g = (Graphics2D) original.create();
->>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
 
     try {
       g.translate(getOffsetX(), getOffsetY());
@@ -266,7 +235,7 @@ public class EditorState implements State {
 
       // The dashed outer ring holds goals, not player nodes
       if (r == 3)
-        g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[]{4, 5}, 0));
+        g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[] { 4, 5 }, 0));
       else
         g.setStroke(new BasicStroke(1.6f));
 
@@ -298,7 +267,8 @@ public class EditorState implements State {
       boolean selected = selectedTool == (i == 5 ? 0 : i + 1);
       renderButton(g, tools[i], selected);
       g.setColor(selected || tools[i].isHovered(app.getInputManager(), getOffsetX(), getOffsetY(), getScale())
-          ? INK : Color.WHITE);
+          ? INK
+          : Color.WHITE);
 
       int x = bounds.x + bounds.width / 2;
       int y = bounds.y + bounds.height / 2;

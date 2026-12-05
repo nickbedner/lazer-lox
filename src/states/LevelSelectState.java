@@ -23,7 +23,6 @@ public class LevelSelectState implements State {
   private static final int BUTTON_GAP = 16;
   backGround bg;
 
-
   private final App app;
   private final List<Entity> entities = new ArrayList<>();
   private int selectedIndex = 0;
@@ -97,10 +96,6 @@ public class LevelSelectState implements State {
     int height = app.getHeight();
     bg.render(g, width, height);
 
-    // Draws background blue
-    g.setColor(new Color(61, 88, 179));
-    g.fillRect(0, 0, width, height);
-
     // Title text and font
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setColor(Color.WHITE);
@@ -124,7 +119,7 @@ public class LevelSelectState implements State {
 
   private void layoutButtons() {
     // Normal Button Positioning. Used by other states.
-    //int x1 = (app.getWidth() - BUTTON_WIDTH) / 2;
+    // int x1 = (app.getWidth() - BUTTON_WIDTH) / 2;
     // Grid Button Positioning
     int x2 = (app.getWidth() - BUTTON_HEIGHT * 4 - BUTTON_GAP * 3) / 2;
     int y2 = (app.getHeight() - BUTTON_HEIGHT * 4 - BUTTON_GAP * 3) / 2 + 20;

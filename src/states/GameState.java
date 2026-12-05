@@ -14,13 +14,11 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class GameState implements State {
   private static final int SLOTS = 12;
   private static final int RING_COUNT = 3;
   private static final int RING_SPACING = 40;
   backGround bg;
-
 
   // Sensor should have lowest depth value because farthest from the camera
   private static final float SENSOR_DEPTH = 0.0f;
@@ -115,18 +113,11 @@ public class GameState implements State {
 
   @Override
   public void render(Graphics2D g2d) {
-    int width = app.getWidth();
-    int height = app.getHeight();
-    bg.render(g2d, width, height);
     buttonRender(g2d);
     gameRender(g2d);
   }
 
   public void gameRender(Graphics2D g2d) {
-    // Background color
-    g2d.setColor(new Color(255, 255, 255));
-    g2d.fillRect(0, 0, app.getWidth(), app.getHeight());
-
     BufferedImage background = app.getTextureManager().getTexture(hasWon ? WON_BACKGROUND : NORMAL_BACKGROUND);
 
     if (background != null) {
@@ -202,10 +193,7 @@ public class GameState implements State {
     layoutButtons();
     int width = app.getWidth();
     int height = app.getHeight();
-
-    // Draws background blue
-    g.setColor(new Color(61, 88, 179));
-    g.fillRect(0, 0, width, height);
+    bg.render(g, width, height);
 
     // Title text and font
     // g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
