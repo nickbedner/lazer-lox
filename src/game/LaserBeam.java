@@ -115,14 +115,10 @@ public class LaserBeam extends Entity {
     // Loop through and find viable entities
     for (Entity entity : entities) {
       if (entity == source || !(entity instanceof RingEntity)
-          || (entity instanceof LoxNode && ((!((LoxNode) entity).IsOn()) || ((LoxNode) entity).GetType() == 5)))
+          || (entity instanceof LoxNode && (!((LoxNode) entity).IsOn())))
         continue;
 
       RingEntity target = (RingEntity) entity;
-
-      if (target instanceof Sensor){
-        ((Sensor)target).ToggleLock(false);
-      }
 
       float ox = target.getX() - startX;
       float oy = target.getY() - startY;
@@ -145,12 +141,21 @@ public class LaserBeam extends Entity {
         hitDistance = projection + offset;
 
       if (hitDistance >= 0 && hitDistance < closest) {
-        closest = hitDistance;
-        hitEntity = target;
+        if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5){
+          ((Blocker) ((LoxNode) entity)).ToggleSprite(true);
+        }
+        else {
+          closest = hitDistance;
+          hitEntity = target;
+        }
       }
     }
 
     endX = startX + dx * closest;
     endY = startY + dy * closest;
+
+    if (hitEntity instanceof Sensor){
+        ((Sensor)hitEntity).ToggleLock(false);
+      }
   }
 }

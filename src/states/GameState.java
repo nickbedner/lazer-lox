@@ -268,7 +268,8 @@ public class GameState implements State {
               slot, (int)(type - '0'));
               break;
             case '5':
-              node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")), ring + 1, true,
+              node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")),
+              new Sprite(app.getTextureManager().getTexture("gateOpen.png")), ring + 1, true,
               slot, (int)(type - '0'));
               tunnelCount++;
               break;
@@ -405,7 +406,11 @@ public class GameState implements State {
       if (entity instanceof Sensor)
         ((Sensor) entity).ToggleLock(true);
       
-      if (entity instanceof LaserBeam)
+      else if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5) {
+        ((Blocker) ((LoxNode) entity)).ToggleSprite(false);
+      }
+
+      else if (entity instanceof LaserBeam)
         ((LaserBeam) entity).recalculateCollision(entities);
     }
   }
