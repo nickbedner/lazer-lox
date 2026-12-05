@@ -50,10 +50,10 @@ public class GameState implements State {
 
   private boolean downloadedLevel = false;
 
-  //Game State Buttons
+  // Game State Buttons
   private static final int BUTTON_WIDTH = 100;
   private static final int BUTTON_HEIGHT = 30;
-  //private static final int BUTTON_GAP = 16;
+  // private static final int BUTTON_GAP = 16;
 
   private int btn_start = 0;
   private int selectedIndex = 0;
@@ -114,7 +114,7 @@ public class GameState implements State {
     gameRender(g2d);
   }
 
-  public void gameRender(Graphics2D g2d){
+  public void gameRender(Graphics2D g2d) {
     // Background color
     g2d.setColor(new Color(255, 255, 255));
     g2d.fillRect(0, 0, app.getWidth(), app.getHeight());
@@ -172,7 +172,7 @@ public class GameState implements State {
             beamGraphics.dispose();
           }
 
-        } else{
+        } else {
           if (!(entity instanceof Button))
             entity.render(centered);
           else
@@ -189,7 +189,6 @@ public class GameState implements State {
       drawSelectedRing(g2d);
   }
 
-
   public void buttonRender(Graphics2D g) {
     // Positions buttons on the screen
     layoutButtons();
@@ -201,10 +200,11 @@ public class GameState implements State {
     g.fillRect(0, 0, width, height);
 
     // Title text and font
-    //g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    //g.setColor(Color.WHITE);
-    //g.setFont(new Font("SansSerif", Font.BOLD, 48));
-    //drawCentered(g, "Back", height / 2 - 95);
+    // g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+    // RenderingHints.VALUE_ANTIALIAS_ON);
+    // g.setColor(Color.WHITE);
+    // g.setFont(new Font("SansSerif", Font.BOLD, 48));
+    // drawCentered(g, "Back", height / 2 - 95);
 
     // Update state of buttons using input manager
     InputManager input = app.getInputManager();
@@ -248,41 +248,47 @@ public class GameState implements State {
     for (int slot = 0; slot < SLOTS; slot++) {
       goalRing[slot] = slot < levelParts[2].length() && levelParts[2].charAt(slot) == '1';
       if (goalRing[slot])
-        entities.add(new Sensor(new Sprite(app.getTextureManager().getTexture("lock.png")), new Sprite(app.getTextureManager().getTexture("unlockedLock.png")), slot, SENSOR_DEPTH));
+        entities.add(new Sensor(new Sprite(app.getTextureManager().getTexture("lock.png")),
+            new Sprite(app.getTextureManager().getTexture("unlockedLock.png")), slot, SENSOR_DEPTH));
     }
 
     for (int ring = 0; ring < RING_COUNT; ring++) {
       for (int slot = 0; slot < SLOTS; slot++) {
         LoxNode node = null;
         char type = (slot < levelParts[ring + 3].length()) ? levelParts[ring + 3].charAt(slot) : '0';
-        
-        switch(type){
-            case '1':
-              node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
-              slot, (int)(type - '0'), goalRing);
-              break;
-            case '2':
-              node = new Laser(new Sprite(app.getTextureManager().getTexture("doubleLaserPointer.png")), ring + 1, true,
-              slot, (int)(type - '0'), goalRing);
-              break;
-            case '3':
-              //node = new Laser(new Sprite(app.getTextureManager().getTexture("megaLasperPointer.png")), ring + 1, true,
-              //slot, type - '0', goalRing);
-              node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
-              slot, (int)(type - '0'), goalRing);
-              megaLaser = true;
-              break;
-            case '4':
-              node = new Blocker(new Sprite(app.getTextureManager().getTexture("Blocker.png")), ring + 1, true,
-              slot, (int)(type - '0'));
-              break;
-            case '5':
-              node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")), ring + 1, true,
-              slot, (int)(type - '0'));
-              tunnelCount++;
-              break;
-            default:
-               break;
+
+        switch (type) {
+          case '1':
+            node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
+                slot, (int) (type - '0'), goalRing);
+            break;
+          case '2':
+            node = new Laser(new Sprite(app.getTextureManager().getTexture("doubleLaserPointer.png")), ring + 1, true,
+                slot, (int) (type - '0'), goalRing);
+            break;
+          case '3':
+            // node = new Laser(new
+            // Sprite(app.getTextureManager().getTexture("megaLasperPointer.png")), ring +
+            // 1, true,
+            // slot, type - '0', goalRing);
+            node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
+                slot, (int) (type - '0'), goalRing);
+            megaLaser = true;
+            break;
+          case '4':
+            node = new Blocker(new Sprite(app.getTextureManager().getTexture("Blocker.png")), ring + 1, true,
+                slot, (int) (type - '0'));
+            break;
+          case '5':
+            node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")), ring + 1, true,
+                slot, (int) (type - '0'));
+            tunnelCount++;
+            break;
+          default:
+            node = new Blocker(new Sprite(app.getTextureManager().getTexture("EmptySpace.png")),
+                new Sprite(app.getTextureManager().getTexture("gateOpen.png")), ring + 1, true,
+                slot, (int) (type - '0'));
+            break;
         }
 
         rings[ring][slot] = node;
@@ -295,21 +301,21 @@ public class GameState implements State {
                 app.getTextureManager().getTexture("LaserEnd.png"),
                 app.getTextureManager().getTexture("laserGreen.png"),
                 app.getTextureManager().getTexture("LaserEndGreen.png")));
-            if (node.GetType() == 2){
+            if (node.GetType() == 2) {
               entities.add(new LaserBeam((Laser) node, true, app.getTextureManager().getTexture("laser.png"),
-                app.getTextureManager().getTexture("LaserEnd.png"),
-                app.getTextureManager().getTexture("laserGreen.png"),
-                app.getTextureManager().getTexture("LaserEndGreen.png")));
+                  app.getTextureManager().getTexture("LaserEnd.png"),
+                  app.getTextureManager().getTexture("laserGreen.png"),
+                  app.getTextureManager().getTexture("LaserEndGreen.png")));
             }
           }
 
         }
       }
     }
-    //3 Buttons:
-    //Back button renders during level. Returns player to level select.
-    //Levels button renders on win. Returns player to level select.
-    //Next button renders on win. Loads level after this level.
+    // 3 Buttons:
+    // Back button renders during level. Returns player to level select.
+    // Levels button renders on win. Returns player to level select.
+    // Next button renders on win. Loads level after this level.
     btn_start = entities.size();
     final List<Entity> btn_ents = new ArrayList<>();
     btn_ents.add(new Button("Back", this::exitLevel));
@@ -363,10 +369,16 @@ public class GameState implements State {
 
   private void refreshLaserBeams() {
     for (Entity entity : entities) {
+      if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5) {
+        ((Blocker) ((LoxNode) entity)).ToggleSprite(false);
+      }
+    }
+
+    for (Entity entity : entities) {
       if (entity instanceof Sensor)
         ((Sensor) entity).ToggleLock(true);
-      
-      if (entity instanceof LaserBeam)
+
+      else if (entity instanceof LaserBeam)
         ((LaserBeam) entity).recalculateCollision(entities);
     }
   }
@@ -413,7 +425,7 @@ public class GameState implements State {
     }
   }
 
-  private void loadNextLevel(){
+  private void loadNextLevel() {
     cLevelInd++;
     currentLevel = "";
     levelLoaded = false;
@@ -444,29 +456,30 @@ public class GameState implements State {
   private Button buttonAt(int index) {
     if (index > btn_start - 1)
       return (Button) entities.get(index);
-    else return null;
+    else
+      return null;
   }
 
   private void layoutButtons() {
     for (int i = btn_start; i < entities.size(); i++) {
       int btn_ind = i - btn_start;
-      if (btn_ind == 0){
+      if (btn_ind == 0) {
         if (winTimer > 0)
           buttonAt(i).setBounds(app.getWidth() * 3, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
         else
           buttonAt(i).setBounds(1, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
-      }
-      else if (btn_ind == 1){
+      } else if (btn_ind == 1) {
         if (hasWon)
-          buttonAt(i).setBounds(downloadedLevel ? (app.getWidth() - BUTTON_WIDTH) / 2 : app.getWidth() / 2 - (int)(BUTTON_WIDTH * 1.75f), app.getHeight() / 2 - BUTTON_HEIGHT,
-          BUTTON_WIDTH, BUTTON_HEIGHT * 2);
+          buttonAt(i).setBounds(
+              downloadedLevel ? (app.getWidth() - BUTTON_WIDTH) / 2 : app.getWidth() / 2 - (int) (BUTTON_WIDTH * 1.75f),
+              app.getHeight() / 2 - BUTTON_HEIGHT,
+              BUTTON_WIDTH, BUTTON_HEIGHT * 2);
         else
           buttonAt(i).setBounds(app.getWidth() * 3, app.getHeight() / 2, BUTTON_WIDTH, BUTTON_HEIGHT);
-      }
-      else if (btn_ind == 2){
+      } else if (btn_ind == 2) {
         if (hasWon)
-          buttonAt(i).setBounds(app.getWidth() / 2 + (int)(BUTTON_WIDTH * 0.75f), app.getHeight() / 2 - BUTTON_HEIGHT,
-          BUTTON_WIDTH, BUTTON_HEIGHT * 2);
+          buttonAt(i).setBounds(app.getWidth() / 2 + (int) (BUTTON_WIDTH * 0.75f), app.getHeight() / 2 - BUTTON_HEIGHT,
+              BUTTON_WIDTH, BUTTON_HEIGHT * 2);
         else
           buttonAt(i).setBounds(app.getWidth() * 3, app.getHeight() / 2, BUTTON_WIDTH, BUTTON_HEIGHT);
       }
