@@ -26,9 +26,10 @@ public class WinChecker {
                     hitGoal = false;
                     boolean hasLaser = false;
                     for (int r = rings.length - 1; r > -1; r--) {
-                        if (rings[r][g] == null || !rings[r][g].IsOn()) {
+                        if (rings[r][g] == null || !rings[r][g].IsOn() || rings[r][g].GetType() == 0) {
                             //System.out.println("Ring Off at first pass.
                             // break;
+                            continue;
                         } else if (rings[r][g].GetType() > 0) {
                             int tmp = rings[r][g].GetType();
                             // Double-sided laser with nothing blocking it
@@ -57,8 +58,8 @@ public class WinChecker {
                             int offset = g + 6;
                             if (offset > 11)
                                 offset -= 12;
-                            if (rings[r][offset] == null || !rings[r][offset].IsOn()) {
-                                System.out.println("Ring Off at second pass.");
+                            if (rings[r][offset] == null || !rings[r][offset].IsOn() || rings[r][offset].GetType() == 0) {
+                                continue;
                                 // break;
                             } else if (rings[r][offset].GetType() > 0) {
                                 int tmp = rings[r][offset].GetType();
@@ -107,11 +108,11 @@ public class WinChecker {
         }
         //CHECK INCLUDES FINDING TUNNELS
         else{
-            boolean canMega = megaCheck;
-            boolean needMega = false;
+            boolean canMega;
+            boolean needMega;
             //Unlike above, this is just in reference to a laser pointing to goal[g + offset]
             //As such, it is being toggled a lot if several lasers are on a single stripe.
-            boolean hasLaser = false;
+            boolean hasLaser;
             int tunnelCount = 0;
             //We only need to check half the ring since a stripe checks both sides!
             for (int g = 0; g < goals.length / 2; g++) {
@@ -243,6 +244,8 @@ public class WinChecker {
                             canMega = false;
                             needMega = true;
                         }
+
+                        hasLaser = false;
                     }
                 }
                 if (hasLaser){

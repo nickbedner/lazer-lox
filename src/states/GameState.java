@@ -58,7 +58,9 @@ public class GameState implements State {
   private int btn_start = 0;
   private int selectedIndex = 0;
 
-  // Background Vars
+  private Sprite RingToggleMessage;
+
+  //Background Vars
   private backGround bg;
 
   public GameState(App app, int level) {
@@ -154,6 +156,8 @@ public class GameState implements State {
       int clipW = side * 240 / 256;
       int clipH = side * 201 / 256;
 
+      RingToggleMessage.setPosition(clipX + clipW - RingToggleMessage.getWidth() / 2, clipY - RingToggleMessage.getHeight() / 4);
+      RingToggleMessage.render(g2d);
       // Convert screen coordinates to centered game coordinates
       Rectangle laserClip = new Rectangle(clipX - app.getWidth() / 2, clipY - app.getHeight() / 2, clipW, clipH);
 
@@ -239,6 +243,10 @@ public class GameState implements State {
     megaLaser = false;
     portalPuzzle = false;
     togglePuzzle = levelParts[6].charAt(0) == '1';
+    if (togglePuzzle)
+      RingToggleMessage = new Sprite(app.getTextureManager().getTexture("ringToggleYes.png"), 154, 16);
+    else
+      RingToggleMessage = new Sprite(app.getTextureManager().getTexture("ringToggleNo.png"), 154, 16);
     winTimer = 0;
     hasWon = false;
     selected_ring = 0;
