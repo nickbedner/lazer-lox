@@ -21,7 +21,7 @@ public class LevelSelectState implements State {
   private static final int BUTTON_WIDTH = 220;
   private static final int BUTTON_HEIGHT = 50;
   private static final int BUTTON_GAP = 16;
-  backGround bg;
+  private backGround bg;
 
   private final App app;
   private final List<Entity> entities = new ArrayList<>();

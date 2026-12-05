@@ -18,7 +18,6 @@ public class GameState implements State {
   private static final int SLOTS = 12;
   private static final int RING_COUNT = 3;
   private static final int RING_SPACING = 40;
-  backGround bg;
 
   // Sensor should have lowest depth value because farthest from the camera
   private static final float SENSOR_DEPTH = 0.0f;
@@ -58,6 +57,9 @@ public class GameState implements State {
 
   private int btn_start = 0;
   private int selectedIndex = 0;
+
+  //Background Vars
+  private backGround bg;
 
   public GameState(App app, int level) {
     bg = new backGround(app.getWidth(), app.getHeight());

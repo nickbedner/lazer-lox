@@ -24,7 +24,7 @@ public class MenuState implements State {
   private final App app;
   private final List<Entity> entities = new ArrayList<>();
   private int selectedIndex = 0;
-  backGround bg;
+  private backGround bg;
 
   public MenuState(App app) {
     bg = new backGround(app.getWidth(), app.getHeight());

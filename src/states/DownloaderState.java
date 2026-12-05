@@ -28,7 +28,7 @@ public class DownloaderState implements State {
   private List<LevelService.Summary> rows = List.of();
   private int page = 0;
   private int selectedIndex = 0;
-  backGround bg;
+  private backGround bg;
 
   private boolean busy = false;
   private boolean hasNextPage = false;
