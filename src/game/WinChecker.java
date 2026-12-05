@@ -152,7 +152,7 @@ public class WinChecker {
                         //If a laser is not yet blocked, just count the tunnels as you find them.
                         if (hasLaser){
                             tunnelCount += tmpTunnel;
-                            System.out.println("Tunnels: " + tunnelCount + "/" + tunnelCheck);
+                            System.out.println("(Laser already active!) Tunnels: " + tunnelCount + "/" + tunnelCheck);
                             tmpTunnel = 0;
                         }
                     //Check for double laser. Bc it fires a laser both ways, it kind of doesn't matter if
@@ -161,7 +161,7 @@ public class WinChecker {
                         //dubLaser = 0;
                         if (tmpTunnel > 0) {
                             tunnelCount += tmpTunnel;
-                            System.out.println("Tunnels: " + tunnelCount + "/" + tunnelCheck);
+                            System.out.println("(Double Laser firing backwards!) Tunnels: " + tunnelCount + "/" + tunnelCheck);
                             tmpTunnel = 0;
                         }
                         hasLaser = true;
@@ -187,8 +187,8 @@ public class WinChecker {
                             needMega = true;
                         }
 
-                        //The goal[offset] can be hit by these lasers still!
-                        if (rings[r][g].GetType() == 1 || rings[r][g].GetType() == 3) hasLaser = true;
+                        //The goal[offset] can be hit by lasers still!
+                        if (rings[r][g].GetType() > 0 || rings[r][g].GetType() < 4) hasLaser = true;
                         else hasLaser = false;
                     }
                 }
@@ -203,10 +203,10 @@ public class WinChecker {
                     //Check if node is a tunnel. Tunnels don't block anything and must be hit
                     else if (rings[r][offset].GetType() == 5){
                         tmpTunnel++;
-                        //If a double laser is found, collect the tunnels.
+                        //If a laser was found, collect the tunnels.
                         if (hasLaser){
                             tunnelCount += tmpTunnel;
-                            System.out.println("Tunnels: " + tunnelCount + "/" + tunnelCheck);
+                            System.out.println("(Laser already active!) Tunnels: " + tunnelCount + "/" + tunnelCheck);
                             tmpTunnel = 0;
                         }
                     //Check for double laser. Bc it fires a laser both ways, it kind of doesn't matter if
@@ -215,7 +215,7 @@ public class WinChecker {
                         //dubLaser = 0;
                         if (tmpTunnel > 0){
                             tunnelCount += tmpTunnel;
-                            System.out.println("Tunnels: " + tunnelCount + "/" + tunnelCheck);
+                            System.out.println("(Double Laser firing backwards!) Tunnels: " + tunnelCount + "/" + tunnelCheck);
                             tmpTunnel = 0;
                         }
                         hasLaser = true;
@@ -241,8 +241,8 @@ public class WinChecker {
                             needMega = true;
                         }
 
-                        //The goal[offset] can be hit by these lasers still!
-                        if (rings[r][offset].GetType() == 1 || rings[r][offset].GetType() == 3) hasLaser = true;
+                        //The goal[offset] can be hit by lasers still!
+                        if (rings[r][offset].GetType() > 0 || rings[r][offset].GetType() < 3) hasLaser = true;
                         else hasLaser = false;
                     }
                 }

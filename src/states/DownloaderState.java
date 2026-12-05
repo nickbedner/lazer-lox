@@ -2,11 +2,12 @@ package states;
 
 import laserlox.App;
 import core.InputManager;
+import core.LevelService;
 import core.State;
-import game.Entity;
 import ui.Button;
 import graphics.backGround;
 
+import javax.swing.SwingUtilities;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -19,108 +20,227 @@ import java.util.List;
 public class DownloaderState implements State {
   private static final int BUTTON_WIDTH = 220;
   private static final int BUTTON_HEIGHT = 50;
-  private static final int BUTTON_GAP = 16;
+  private static final int BUTTON_GAP = 5;
 
   private final App app;
-  private final List<Entity> entities = new ArrayList<>();
+  private final List<Button> buttons = new ArrayList<>();
+  private final LevelService service = new LevelService();
+  private List<LevelService.Summary> rows = List.of();
+  private int page = 0;
   private int selectedIndex = 0;
+<<<<<<< HEAD
   backGround bg;
 
+=======
+  private boolean busy = false;
+  private boolean hasNextPage = false;
+>>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
 
   public DownloaderState(App app) {
     bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
-    // One Button (WIP) to return to menu
-    // entities.add(new Button("Play", () -> app.changeState(new GameState(app))));
-    entities.add(new Button("Return", () -> app.changeState(new BoDState(app))));
+    buttons.add(new Button("Return", () -> app.changeState(new BoDState(app))));
+    buttons.add(new Button("Prev Page", () -> fetch(page - 1)));
+    buttons.add(new Button("Next Page", () -> fetch(page + 1)));
+    fetch(page);
+  }
+
+  private boolean isEnabled(int index) {
+    if (index == 0)
+      return true;
+    if (busy)
+      return false;
+    if (index == 1)
+      return page > 0;
+    if (index == 2)
+      return hasNextPage;
+    return true;
+  }
+
+  private void updateButtons() {
+    for (int i = 0; i < buttons.size(); i++)
+      buttons.get(i).setEnabled(isEnabled(i));
+    if (!isEnabled(selectedIndex))
+      selectedIndex = 0;
+  }
+
+  private void moveSelection(int direction) {
+    do {
+      selectedIndex = (selectedIndex + direction + buttons.size()) % buttons.size();
+    } while (!isEnabled(selectedIndex));
   }
 
   @Override
   public void update(float deltaTime, InputManager input) {
     bg.update(deltaTime);
     layoutButtons();
-    for (Entity entity : entities)
-      entity.update(deltaTime);
+    updateButtons();
+    for (Button button : buttons)
+      button.update(deltaTime);
 
-    // Escape quits from the main menu, Escape in GameState returns here
     if (input.wasPressed(KeyEvent.VK_ESCAPE)) {
-      System.exit(0);
+      app.changeState(new BoDState(app));
       return;
     }
 
-    if (input.wasPressed(KeyEvent.VK_UP)) {
-      selectedIndex = (selectedIndex - 1 + entities.size()) % entities.size();
-    }
-    if (input.wasPressed(KeyEvent.VK_DOWN)) {
-      selectedIndex = (selectedIndex + 1) % entities.size();
-    }
+    if (input.wasPressed(KeyEvent.VK_UP))
+      moveSelection(-1);
+    if (input.wasPressed(KeyEvent.VK_DOWN))
+      moveSelection(1);
 
     if (input.wasMouseMoved()) {
-      for (int i = 0; i < entities.size(); i++) {
-        if (buttonAt(i).isHovered(input)) {
+      for (int i = 0; i < buttons.size(); i++) {
+        if (buttons.get(i).isHovered(input)) {
           selectedIndex = i;
           break;
         }
       }
     }
 
-    for (int i = 0; i < entities.size(); i++) {
-      if (buttonAt(i).wasClicked(input)) {
+    for (int i = 0; i < buttons.size(); i++) {
+      if (buttons.get(i).wasClicked(input)) {
         selectedIndex = i;
-        buttonAt(i).activate();
+        buttons.get(i).activate();
         return;
       }
     }
 
     if (input.wasPressed(KeyEvent.VK_ENTER) || input.wasPressed(KeyEvent.VK_SPACE))
-      buttonAt(selectedIndex).activate();
+      buttons.get(selectedIndex).activate();
   }
 
   @Override
   public void render(Graphics2D g) {
+<<<<<<< HEAD
     // Positions buttons on the screen
     int width = app.getWidth();
     int height = app.getHeight();
     bg.render(g, width, height);
+=======
+>>>>>>> 51cc70294e2ef5f28730c09aa8f8cc5ded65a3ca
     layoutButtons();
+    updateButtons();
     int width = app.getWidth();
     int height = app.getHeight();
 
     // Draws background blue
     g.setColor(new Color(61, 88, 179));
     g.fillRect(0, 0, width, height);
-
-    // Title text and font
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setColor(Color.WHITE);
     g.setFont(new Font("SansSerif", Font.BOLD, 48));
-    drawCentered(g, "Level Browser (WIP)", height / 2 - 95);
+    drawCentered(g, "Level Downloader", 100);
+
+    int left = 20;
+    int authorX = width * 3 / 5;
+    g.setFont(new Font("SansSerif", Font.BOLD, 16));
+    g.drawString("Level Name", left + 12, 130);
+    g.drawString("Author", authorX, 130);
 
     // Update state of buttons using input manager
     InputManager input = app.getInputManager();
-    for (int i = 0; i < entities.size(); i++)
-      buttonAt(i).setVisualState(i == selectedIndex, buttonAt(i).isHovered(input));
+    for (int i = 0; i < buttons.size(); i++) {
+      Button button = buttons.get(i);
+      boolean selected = i == selectedIndex;
+      boolean hovered = button.isHovered(input);
+      button.setVisualState(selected, hovered);
+      button.render(g);
 
-    // Depth sort the entites so they render in the correct order
-    entities.sort((a, b) -> Float.compare(a.getZDepth(), b.getZDepth()));
-    for (Entity entity : entities)
-      entity.render(g);
-  }
-
-  private Button buttonAt(int index) {
-    return (Button) entities.get(index);
+      if (i >= 3) {
+        LevelService.Summary row = rows.get(i - 3);
+        g.setColor(!isEnabled(i) ? new Color(124, 134, 149)
+            : (selected || hovered) ? new Color(29, 49, 118) : Color.WHITE);
+        g.setFont(new Font("SansSerif", Font.BOLD, 16));
+        FontMetrics fm = g.getFontMetrics();
+        int y = Math.round(button.getY()) + (fm.getAscent() - fm.getDescent()) / 2;
+        g.drawString(shorten(g, row.name(), authorX - left - 24), left + 12, y);
+        g.drawString(shorten(g, row.author(), width - authorX - 32), authorX, y);
+      }
+    }
   }
 
   private void layoutButtons() {
-    int x = (app.getWidth() - BUTTON_WIDTH) / 2;
-    int startY = app.getHeight() / 2 - 30;
-    for (int i = 0; i < entities.size(); i++) {
-      buttonAt(i).setBounds(x, startY + i * (BUTTON_HEIGHT + BUTTON_GAP), BUTTON_WIDTH, BUTTON_HEIGHT);
+    int width = app.getWidth();
+    int height = app.getHeight();
+    int rowHeight = Math.max(1, Math.min(BUTTON_HEIGHT,
+        (height - BUTTON_HEIGHT - 1 - 140 - BUTTON_GAP * LevelService.PAGE_SIZE) / LevelService.PAGE_SIZE));
+    buttons.get(0).setBounds(1, 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+    buttons.get(1).setBounds(1, height - BUTTON_HEIGHT - 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+    buttons.get(2).setBounds(width - BUTTON_WIDTH - 1, height - BUTTON_HEIGHT - 1, BUTTON_WIDTH, BUTTON_HEIGHT);
+    for (int i = 3; i < buttons.size(); i++)
+      buttons.get(i).setBounds(20, 140 + (i - 3) * (rowHeight + BUTTON_GAP), width - 40, rowHeight);
+  }
+
+  private void fetch(int target) {
+    if (busy || target < 0)
+      return;
+
+    busy = true;
+    try {
+      service.list(target).whenComplete((list, error) -> SwingUtilities.invokeLater(() -> {
+        busy = false;
+        if (app.getCurrentState() != this)
+          return;
+        if (error != null) {
+          System.err.println("Could not load levels: " + error.getMessage());
+          return;
+        }
+        if (list.isEmpty() && target > page) {
+          hasNextPage = false;
+          return;
+        }
+
+        rows = list;
+        page = target;
+        hasNextPage = rows.size() == LevelService.PAGE_SIZE;
+        buttons.subList(3, buttons.size()).clear();
+        for (LevelService.Summary row : rows)
+          buttons.add(new Button("", () -> play(row.id())));
+        selectedIndex = 0;
+      }));
+    } catch (Exception e) {
+      busy = false;
+      System.err.println("Could not load levels: " + e.getMessage());
+    }
+  }
+
+  private void play(int id) {
+    if (busy)
+      return;
+
+    busy = true;
+    try {
+      service.download(id).whenComplete((data, error) -> SwingUtilities.invokeLater(() -> {
+        busy = false;
+        if (app.getCurrentState() != this)
+          return;
+        if (error != null) {
+          System.err.println("Could not download level: " + error.getMessage());
+          return;
+        }
+
+        try {
+          app.changeState(new GameState(app, data));
+        } catch (Exception e) {
+          System.err.println("Could not play level: " + e.getMessage());
+        }
+      }));
+    } catch (Exception e) {
+      busy = false;
+      System.err.println("Could not download level: " + e.getMessage());
     }
   }
 
   private void drawCentered(Graphics2D g, String text, int y) {
     FontMetrics fm = g.getFontMetrics();
     g.drawString(text, (app.getWidth() - fm.stringWidth(text)) / 2, y);
+  }
+
+  private String shorten(Graphics2D g, String text, int max) {
+    if (g.getFontMetrics().stringWidth(text) <= max)
+      return text;
+    while (text.length() > 0 && g.getFontMetrics().stringWidth(text + "...") > max)
+      text = text.substring(0, text.length() - 1);
+    return text + "...";
   }
 }

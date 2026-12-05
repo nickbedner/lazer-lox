@@ -15,6 +15,7 @@ import com.github.strikerx3.jxinput.XInputDevice;
 import com.github.strikerx3.jxinput.exceptions.XInputNotLoadedException;
 
 public class InputManager {
+  private final StringBuilder typedText = new StringBuilder();
   private final Set<Integer> held = new HashSet<>();
   private final Set<Integer> pressed = new HashSet<>();
   private final Set<Integer> released = new HashSet<>();
@@ -50,6 +51,14 @@ public class InputManager {
     }
 
     controller = device;
+  }
+
+  public void keyTyped(char character) {
+    typedText.append(character);
+  }
+
+  public String getTypedText() {
+    return typedText.toString();
   }
 
   public void keyPressed(int keyCode) {
@@ -179,6 +188,7 @@ public class InputManager {
   }
 
   public void clearTransitions() {
+    typedText.setLength(0);
     pressed.clear();
     released.clear();
     controllerPressed.clear();
