@@ -144,7 +144,7 @@ public class LaserBeam extends Entity {
         if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5){
           ((Blocker) ((LoxNode) entity)).ToggleSprite(true);
         }
-        else {
+        else if (!(entity instanceof LoxNode) || ((LoxNode) entity).GetType() > 0){
           closest = hitDistance;
           hitEntity = target;
         }

@@ -34,6 +34,8 @@ public class MenuState implements State {
 
   @Override
   public void update(float deltaTime, InputManager input) {
+
+    
     layoutButtons();
     for (Entity entity : entities)
       entity.update(deltaTime);

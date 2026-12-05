@@ -14,7 +14,7 @@ public class Blocker extends RingEntity implements LoxNode {
         super(ring, slot, 1.0f);
         if (ring > 3)
             throw new IllegalArgumentException("Invalid player ring.");
-        if (type < 1 || type > 6)
+        if (type < 0 || type > 6)
             throw new IllegalArgumentException("Invalid node type.");
 
         this.ring_on = ring_on;
@@ -29,7 +29,7 @@ public class Blocker extends RingEntity implements LoxNode {
         super(ring, slot, 1.0f);
         if (ring > 3)
             throw new IllegalArgumentException("Invalid player ring.");
-        if (type < 1 || type > 6)
+        if (type < 0 || type > 6)
             throw new IllegalArgumentException("Invalid node type.");
 
         this.ring_on = ring_on;

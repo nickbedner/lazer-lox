@@ -274,7 +274,10 @@ public class GameState implements State {
               tunnelCount++;
               break;
             default:
-               break;
+              node = new Blocker(new Sprite(app.getTextureManager().getTexture("EmptySpace.png")),
+              new Sprite(app.getTextureManager().getTexture("gateOpen.png")), ring + 1, true,
+              slot, (int)(type - '0'));
+              break;
         }
 
         rings[ring][slot] = node;
@@ -403,12 +406,14 @@ public class GameState implements State {
 
   private void refreshLaserBeams() {
     for (Entity entity : entities) {
-      if (entity instanceof Sensor)
-        ((Sensor) entity).ToggleLock(true);
-      
-      else if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5) {
+      if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5) {
         ((Blocker) ((LoxNode) entity)).ToggleSprite(false);
       }
+    }
+
+    for (Entity entity : entities) {
+      if (entity instanceof Sensor)
+        ((Sensor) entity).ToggleLock(true);
 
       else if (entity instanceof LaserBeam)
         ((LaserBeam) entity).recalculateCollision(entities);
