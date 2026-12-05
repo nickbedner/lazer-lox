@@ -13,6 +13,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -29,6 +30,7 @@ public class App extends JPanel {
 
     public App() {
         setFocusable(true);
+        setFocusTraversalKeysEnabled(false);
         setupInput();
         changeState(new MenuState(this));
 
@@ -64,6 +66,13 @@ public class App extends JPanel {
     }
 
     private void setupInput() {
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                inputManager.keyTyped(e.getKeyChar());
+            }
+        });
+
         int[] keys = {
                 KeyEvent.VK_ENTER,
                 KeyEvent.VK_ESCAPE,
@@ -72,7 +81,7 @@ public class App extends JPanel {
                 KeyEvent.VK_LEFT,
                 KeyEvent.VK_RIGHT,
                 KeyEvent.VK_SPACE,
-                KeyEvent.VK_L
+                KeyEvent.VK_TAB
         };
 
         InputMap inputMap = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -103,6 +112,7 @@ public class App extends JPanel {
         MouseAdapter mouseAdapter = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
+                requestFocusInWindow();
                 inputManager.mousePressed(e.getButton(), e.getX(), e.getY());
             }
 
