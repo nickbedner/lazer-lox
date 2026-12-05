@@ -5,6 +5,7 @@ import core.InputManager;
 import core.State;
 import game.Entity;
 import ui.Button;
+import graphics.backGround;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -34,6 +35,9 @@ public class MenuState implements State {
 
   @Override
   public void update(float deltaTime, InputManager input) {
+    Graphics2D g2d = (Graphics2D) app.getGraphics().create();
+    backGround bg = new backGround();
+    bg.render(g2d);
     layoutButtons();
     for (Entity entity : entities)
       entity.update(deltaTime);
