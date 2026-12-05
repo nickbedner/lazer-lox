@@ -115,6 +115,9 @@ public class WinChecker {
             int tunnelCount = 0;
             //We only need to check half the ring since a stripe checks both sides!
             for (int g = 0; g < goals.length / 2; g++) {
+                canMega = megaCheck;
+                needMega = false;
+                hasLaser = false;
                 //Used for the second Ring Loop
                 int offset = g + 6;
                 if (offset > 11)
@@ -188,14 +191,14 @@ public class WinChecker {
                         }
 
                         //The goal[offset] can be hit by lasers still!
-                        if (rings[r][g].GetType() > 0 || rings[r][g].GetType() < 4) hasLaser = true;
+                        if (rings[r][g].GetType() > 0 && rings[r][g].GetType() < 4) hasLaser = true;
                         else hasLaser = false;
                     }
                 }
                 //Check nodes on opposite side of goal ring.
                 for (int r = 0; r < rings.length; r++) {
                     //First check that there's a node here and its on.
-                    if (rings[r][offset] == null || !rings[r][offset].IsOn() || rings[r][g].GetType() == 0) {
+                    if (rings[r][offset] == null || !rings[r][offset].IsOn() || rings[r][offset].GetType() == 0) {
                         //System.out.println("Ring Off at first pass.");
                         // break;
                         continue;
@@ -240,10 +243,6 @@ public class WinChecker {
                             canMega = false;
                             needMega = true;
                         }
-
-                        //The goal[offset] can be hit by lasers still!
-                        if (rings[r][offset].GetType() > 0 || rings[r][offset].GetType() < 3) hasLaser = true;
-                        else hasLaser = false;
                     }
                 }
                 if (hasLaser){
