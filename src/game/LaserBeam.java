@@ -26,11 +26,13 @@ public class LaserBeam extends Entity {
   private float endX;
   private float endY;
   private RingEntity hitEntity;
+  private boolean flipped;
 
-  public LaserBeam(Laser source, BufferedImage redBodyTexture, BufferedImage redEndTexture,
+  public LaserBeam(Laser source, boolean flip, BufferedImage redBodyTexture, BufferedImage redEndTexture,
       BufferedImage greenBodyTexture, BufferedImage greenEndTexture) {
     super(source.getX(), source.getY(), 0.5f);
     this.source = source;
+    this.flipped = flip;
     this.redBodyTexture = redBodyTexture;
     this.redEndTexture = redEndTexture;
     this.greenBodyTexture = greenBodyTexture;
@@ -47,6 +49,8 @@ public class LaserBeam extends Entity {
       return;
 
     double angle = source.getRotationRadians() + Math.PI / 2;
+    if (flipped)
+      angle = source.getRotationRadians() + 3 * Math.PI / 2;
     boolean hit = hitEntity != null;
 
     // Green when hitting a goal sensor, red otherwise
@@ -93,6 +97,8 @@ public class LaserBeam extends Entity {
   // first, then check on a circle where specifically the entity was hit
   public void recalculateCollision(List<Entity> entities) {
     double angle = source.getRotationRadians() + Math.PI / 2;
+    if (flipped)
+      angle = source.getRotationRadians() + 3 * Math.PI / 2;
 
     // Laser slope
     float dx = (float) Math.cos(angle);
@@ -109,10 +115,14 @@ public class LaserBeam extends Entity {
     // Loop through and find viable entities
     for (Entity entity : entities) {
       if (entity == source || !(entity instanceof RingEntity)
-          || (entity instanceof LoxNode && !((LoxNode) entity).IsOn()))
+          || (entity instanceof LoxNode && ((!((LoxNode) entity).IsOn()) || ((LoxNode) entity).GetType() == 5)))
         continue;
 
       RingEntity target = (RingEntity) entity;
+
+      if (target instanceof Sensor){
+        ((Sensor)target).ToggleLock(false);
+      }
 
       float ox = target.getX() - startX;
       float oy = target.getY() - startY;

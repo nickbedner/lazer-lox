@@ -239,8 +239,7 @@ public class GameState implements State {
     for (int slot = 0; slot < SLOTS; slot++) {
       goalRing[slot] = slot < levelParts[2].length() && levelParts[2].charAt(slot) == '1';
       if (goalRing[slot])
-        entities.add(new Sensor(new Sprite(app.getTextureManager().getTexture("lock.png")), slot, SENSOR_DEPTH));
-
+        entities.add(new Sensor(new Sprite(app.getTextureManager().getTexture("lock.png")), new Sprite(app.getTextureManager().getTexture("unlockedLock.png")), slot, SENSOR_DEPTH));
     }
 
     for (int ring = 0; ring < RING_COUNT; ring++) {
@@ -251,41 +250,49 @@ public class GameState implements State {
         switch(type){
             case '1':
               node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
-              slot, type - '0', goalRing);
+              slot, (int)(type - '0'), goalRing);
               break;
             case '2':
-              node = new Laser(new Sprite(app.getTextureManager().getTexture("doubleLasperPointer.png")), ring + 1, true,
-              slot, type - '0', goalRing);
+              node = new Laser(new Sprite(app.getTextureManager().getTexture("doubleLaserPointer.png")), ring + 1, true,
+              slot, (int)(type - '0'), goalRing);
               break;
             case '3':
               //node = new Laser(new Sprite(app.getTextureManager().getTexture("megaLasperPointer.png")), ring + 1, true,
               //slot, type - '0', goalRing);
               node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
-              slot, type - '0', goalRing);
+              slot, (int)(type - '0'), goalRing);
               megaLaser = true;
               break;
             case '4':
               node = new Blocker(new Sprite(app.getTextureManager().getTexture("Blocker.png")), ring + 1, true,
-              slot, type - '0');
+              slot, (int)(type - '0'));
               break;
             case '5':
               node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")), ring + 1, true,
-              slot, type - '0');
+              slot, (int)(type - '0'));
               tunnelCount++;
               break;
+            default:
+               break;
         }
-        System.out.println("Unknown node type: " + type);
 
         rings[ring][slot] = node;
         if (node != null) {
           Entity entity = (Entity) node;
           entities.add(entity);
 
-          if (node instanceof Laser)
-            entities.add(new LaserBeam((Laser) node, app.getTextureManager().getTexture("laser.png"),
+          if (node instanceof Laser) {
+            entities.add(new LaserBeam((Laser) node, false, app.getTextureManager().getTexture("laser.png"),
                 app.getTextureManager().getTexture("LaserEnd.png"),
                 app.getTextureManager().getTexture("laserGreen.png"),
                 app.getTextureManager().getTexture("LaserEndGreen.png")));
+            if (node.GetType() == 2){
+              entities.add(new LaserBeam((Laser) node, true, app.getTextureManager().getTexture("laser.png"),
+                app.getTextureManager().getTexture("LaserEnd.png"),
+                app.getTextureManager().getTexture("laserGreen.png"),
+                app.getTextureManager().getTexture("LaserEndGreen.png")));
+            }
+          }
 
         }
       }
@@ -395,6 +402,9 @@ public class GameState implements State {
 
   private void refreshLaserBeams() {
     for (Entity entity : entities) {
+      if (entity instanceof Sensor)
+        ((Sensor) entity).ToggleLock(true);
+      
       if (entity instanceof LaserBeam)
         ((LaserBeam) entity).recalculateCollision(entities);
     }
