@@ -24,8 +24,10 @@ public class MenuState implements State {
   private final App app;
   private final List<Entity> entities = new ArrayList<>();
   private int selectedIndex = 0;
+  backGround bg;
 
   public MenuState(App app) {
+    bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
     // Two buttons, play to enter game state and exit to quit program
     entities.add(new Button("Play", () -> app.changeState(new LevelSelectState(app))));
@@ -35,6 +37,7 @@ public class MenuState implements State {
 
   @Override
   public void update(float deltaTime, InputManager input) {
+    bg.update(deltaTime);
     layoutButtons();
     for (Entity entity : entities)
       entity.update(deltaTime);
@@ -77,13 +80,12 @@ public class MenuState implements State {
   @Override
   public void render(Graphics2D g) {
     // Positions buttons on the screen
+    
     layoutButtons();
     int width = app.getWidth();
     int height = app.getHeight();
 
-    // Draws background blue
-    g.setColor(new Color(61, 88, 179));
-    g.fillRect(0, 0, width, height);
+    bg.render(g, width, height);
 
     // Title text and font
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

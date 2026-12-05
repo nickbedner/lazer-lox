@@ -5,6 +5,7 @@ import core.InputManager;
 import core.State;
 import game.Entity;
 import ui.Button;
+import graphics.backGround;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -23,8 +24,11 @@ public class BoDState implements State {
   private final App app;
   private final List<Entity> entities = new ArrayList<>();
   private int selectedIndex = 0;
+backGround bg;
+
 
   public BoDState(App app) {
+    bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
     // Three buttons, Build to enter Editor State, Download to enter Downloader
     // State, and Return to return to Menu State
@@ -35,6 +39,7 @@ public class BoDState implements State {
 
   @Override
   public void update(float deltaTime, InputManager input) {
+    bg.update(deltaTime);
     layoutButtons();
     for (Entity entity : entities)
       entity.update(deltaTime);
@@ -77,6 +82,9 @@ public class BoDState implements State {
   @Override
   public void render(Graphics2D g) {
     // Positions buttons on the screen
+    int width = app.getWidth();
+    int height = app.getHeight();
+    bg.render(g, width, height);
     layoutButtons();
     int width = app.getWidth();
     int height = app.getHeight();

@@ -1,4 +1,5 @@
 package graphics;
+import lazerlox.App;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -15,39 +16,48 @@ public class backGround {
     private final Random r = new Random();
     private BufferedImage one;
     private BufferedImage zero;
+    private GraphicsConfiguration gc;
+    private Graphics2D g2d;
+    private boolean[][] grid;
+    private int timer = 0;
+    private int maxTime = 10;
 
 
-    public backGround() {
+    public backGround(int width, int height) {
+        this.width = width;
+        this.height = height;
         try {
             one = ImageIO.read(new File("assets/sprites/1Green.png"));
             zero = ImageIO.read(new File("assets/sprites/0.png"));
         } catch (IOException e) {
             System.err.println("Could not load background sprites: " + e.getMessage());
         }
-       
-
+        grid = new boolean[500][500];
     }
 
     public void update(float deltaTime) {
+        timer++;
     }
 
-  public void render(Graphics2D g2d) {
-    GraphicsConfiguration gc = g2d.getDeviceConfiguration();;
-    width = gc.getBounds().width;
-    height = gc.getBounds().height;
-    Graphics2D g = (Graphics2D) g2d.create();
-    g2d.setColor(Color.BLACK);
-    g2d.fillRect(0, 0, width, height);
-    boolean[][] grid = new boolean[width / 10][height / 10];
+  public void render(Graphics2D g, int width, int height) {
+    //this.width = width;
+    //this.height = height;
+    g.setColor(Color.BLACK);
+    g.fillRect(0, 0, width, height);
     for (int i = 0; i < width/10; i++) {
         for (int j = 0; j < height/10; j++) {
-            grid[i][j] = r.nextBoolean();
+            if(timer >= maxTime) {
+                grid[i][j] = r.nextBoolean();
+            }
             if(grid[i][j]) {
-                g2d.drawImage(one, i * 10, j * 10, null);
+                g.drawImage(one, i * 10, j * 10, null);
             } else {
-                g2d.drawImage(zero, i * 10, j * 10, null);
+                g.drawImage(zero, i * 10, j * 10, null);
             }
         }
+    }
+    if(timer >= maxTime) {
+        timer = 0;
     }
   } 
 }

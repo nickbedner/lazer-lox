@@ -21,10 +21,13 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class GameState implements State {
   private static final int SLOTS = 12;
   private static final int RING_COUNT = 3;
   private static final int RING_SPACING = 40;
+  backGround bg;
+
 
   // Sensor should have lowest depth value because farthest from the camera
   private static final float SENSOR_DEPTH = 0.0f;
@@ -67,6 +70,7 @@ public class GameState implements State {
   private int selectedIndex = 0;
 
   public GameState(App app, int level) {
+    bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
     cLevelInd = level;
     setupLevel();
@@ -74,6 +78,7 @@ public class GameState implements State {
 
   @Override
   public void update(float deltaTime, InputManager input) {
+    bg.update(deltaTime);
     layoutButtons();
     for (Entity entity : entities)
       entity.update(deltaTime);
@@ -101,6 +106,9 @@ public class GameState implements State {
 
   @Override
   public void render(Graphics2D g2d) {
+    int width = app.getWidth();
+    int height = app.getHeight();
+    bg.render(g2d, width, height);
     buttonRender(g2d);
     gameRender(g2d);
   }
