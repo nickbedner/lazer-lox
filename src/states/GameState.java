@@ -59,6 +59,9 @@ public class GameState implements State {
   private int btn_start = 0;
   private int selectedIndex = 0;
 
+  // Background Vars
+  private backGround bg;
+
   public GameState(App app, int level) {
     bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
