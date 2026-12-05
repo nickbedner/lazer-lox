@@ -256,11 +256,11 @@ public class GameState implements State {
         switch (type) {
           case '1':
             node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
-                slot, (int) (type - '0'), goalRing);
+                slot, 1, goalRing);
             break;
           case '2':
             node = new Laser(new Sprite(app.getTextureManager().getTexture("doubleLaserPointer.png")), ring + 1, true,
-                slot, (int) (type - '0'), goalRing);
+                slot, 2, goalRing);
             break;
           case '3':
             // node = new Laser(new
@@ -268,22 +268,22 @@ public class GameState implements State {
             // 1, true,
             // slot, type - '0', goalRing);
             node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
-                slot, (int) (type - '0'), goalRing);
+                slot, 3, goalRing);
             megaLaser = true;
             break;
           case '4':
             node = new Blocker(new Sprite(app.getTextureManager().getTexture("Blocker.png")), ring + 1, true,
-                slot, (int) (type - '0'));
+                slot, 4);
             break;
           case '5':
-            node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")), ring + 1, true,
-                slot, (int) (type - '0'));
+            node = new Blocker(new Sprite(app.getTextureManager().getTexture("gate.png")),
+                new Sprite(app.getTextureManager().getTexture("gateOpen.png")), ring + 1, true,
+                slot, 5);
             tunnelCount++;
             break;
           default:
-            node = new Blocker(new Sprite(app.getTextureManager().getTexture("EmptySpace.png")),
-                new Sprite(app.getTextureManager().getTexture("gateOpen.png")), ring + 1, true,
-                slot, (int) (type - '0'));
+            node = new Blocker(new Sprite(app.getTextureManager().getTexture("EmptySpace.png")), ring + 1, true,
+                slot, 0);
             break;
         }
 
