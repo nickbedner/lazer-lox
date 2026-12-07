@@ -91,7 +91,7 @@ public class MenuState implements State {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setColor(Color.WHITE);
     g.setFont(new Font("SansSerif", Font.BOLD, 48));
-    drawCentered(g, "LAZER LOX", height / 2 - 95);
+    drawCentered(g, "LASERLOX", height / 2 - 95);
 
     // Update state of buttons using input manager
     InputManager input = app.getInputManager();
