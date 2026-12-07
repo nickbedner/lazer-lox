@@ -27,23 +27,22 @@ public class LevelSelectState implements State {
   private final List<Entity> entities = new ArrayList<>();
   private int selectedIndex = 0;
 
+  private static final int PAGE_SIZE = 16;
+  private int page = 0;
+  private final int levels;
+
   public LevelSelectState(App app) {
     bg = new backGround(app.getWidth(), app.getHeight());
     this.app = app;
-    // Two buttons, play to enter game state and exit to quit program
+
     LevelLoader ll = new LevelLoader();
-    int levels = ll.GetNumLevels();
+    levels = Math.max(0, ll.GetNumLevels());
+
     entities.add(new Button("Return", () -> app.changeState(new MenuState(app))));
-    entities.add(new Button("Prev Page", () -> app.changeState(new MenuState(app))));
-    entities.add(new Button("Next Page", () -> app.changeState(new MenuState(app))));
-    for (int i = 0; i < levels; i++) {
-      int tmp = i;
-      // Remember level 0 is level 1!
-      if (i < 9)
-        entities.add(new Button("0" + (tmp + 1), () -> app.changeState(new GameState(app, tmp))));
-      else
-        entities.add(new Button("" + (tmp + 1), () -> app.changeState(new GameState(app, tmp))));
-    }
+    entities.add(new Button("Prev Page", () -> setPage(page - 1)));
+    entities.add(new Button("Next Page", () -> setPage(page + 1)));
+
+    setPage(0);
   }
 
   @Override
@@ -60,10 +59,10 @@ public class LevelSelectState implements State {
     }
 
     if (input.wasPressed(KeyEvent.VK_UP)) {
-      selectedIndex = (selectedIndex - 1 + entities.size()) % entities.size();
+      moveSelection(-1);
     }
     if (input.wasPressed(KeyEvent.VK_DOWN)) {
-      selectedIndex = (selectedIndex + 1) % entities.size();
+      moveSelection(1);
     }
 
     if (input.wasMouseMoved()) {
@@ -101,6 +100,10 @@ public class LevelSelectState implements State {
     g.setColor(Color.WHITE);
     g.setFont(new Font("SansSerif", Font.BOLD, 48));
     drawCentered(g, "Level Selector", height / 2 - 125);
+
+    g.setFont(new Font("SansSerif", Font.BOLD, 16));
+    drawCentered(g, "Page " + (page + 1) + " / "
+        + Math.max(1, (levels + PAGE_SIZE - 1) / PAGE_SIZE), height - 20);
 
     // Update state of buttons using input manager
     InputManager input = app.getInputManager();
@@ -146,5 +149,42 @@ public class LevelSelectState implements State {
   private void drawCentered(Graphics2D g, String text, int y) {
     FontMetrics fm = g.getFontMetrics();
     g.drawString(text, (app.getWidth() - fm.stringWidth(text)) / 2, y);
+  }
+
+  private void setPage(int target) {
+    if (target < 0 || target >= Math.max(1, (levels + PAGE_SIZE - 1) / PAGE_SIZE))
+      return;
+
+    page = target;
+    entities.subList(3, entities.size()).clear();
+
+    for (int i = page * PAGE_SIZE; i < Math.min(levels, (page + 1) * PAGE_SIZE); i++) {
+      int tmp = i;
+
+      // Remember level 0 is level 1!
+      if (i < 9)
+        entities.add(new Button("0" + (tmp + 1), () -> app.changeState(new GameState(app, tmp))));
+      else
+        entities.add(new Button("" + (tmp + 1), () -> app.changeState(new GameState(app, tmp))));
+    }
+
+    buttonAt(1).setEnabled(page > 0);
+    buttonAt(2).setEnabled((page + 1) * PAGE_SIZE < levels);
+    selectedIndex = 0;
+  }
+
+  private boolean isEnabled(int index) {
+    if (index == 1)
+      return page > 0;
+    if (index == 2)
+      return (page + 1) * PAGE_SIZE < levels;
+
+    return true;
+  }
+
+  private void moveSelection(int direction) {
+    do {
+      selectedIndex = (selectedIndex + direction + entities.size()) % entities.size();
+    } while (!isEnabled(selectedIndex));
   }
 }

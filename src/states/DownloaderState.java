@@ -17,6 +17,8 @@ import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.concurrent.CompletableFuture;
+
 public class DownloaderState implements State {
   private static final int BUTTON_WIDTH = 220;
   private static final int BUTTON_HEIGHT = 50;
@@ -120,6 +122,9 @@ public class DownloaderState implements State {
     g.setFont(new Font("SansSerif", Font.BOLD, 48));
     drawCentered(g, "Level Downloader", 100);
 
+    g.setFont(new Font("SansSerif", Font.BOLD, 16));
+    drawCentered(g, "Page " + (page + 1), height - 20);
+
     int left = 20;
     int authorX = width * 3 / 5;
     g.setFont(new Font("SansSerif", Font.BOLD, 16));
@@ -166,7 +171,17 @@ public class DownloaderState implements State {
 
     busy = true;
     try {
-      service.list(target).whenComplete((list, error) -> SwingUtilities.invokeLater(() -> {
+      record PageResult(List<LevelService.Summary> rows, boolean hasNext) {
+      }
+
+      service.list(target).thenCompose(list -> {
+        if (list.size() < LevelService.PAGE_SIZE)
+          return CompletableFuture.completedFuture(new PageResult(list, false));
+
+        // Check if the next page actually contains levels
+        return service.list(target + 1).handle((next, error) -> new PageResult(list, error != null || !next.isEmpty()));
+
+      }).whenComplete((result, error) -> SwingUtilities.invokeLater(() -> {
         busy = false;
         if (app.getCurrentState() != this)
           return;
@@ -174,6 +189,9 @@ public class DownloaderState implements State {
           System.err.println("Could not load levels: " + error.getMessage());
           return;
         }
+
+        List<LevelService.Summary> list = result.rows();
+
         if (list.isEmpty() && target > page) {
           hasNextPage = false;
           return;
@@ -181,7 +199,7 @@ public class DownloaderState implements State {
 
         rows = list;
         page = target;
-        hasNextPage = rows.size() == LevelService.PAGE_SIZE;
+        hasNextPage = result.hasNext();
         buttons.subList(3, buttons.size()).clear();
         for (LevelService.Summary row : rows)
           buttons.add(new Button("", () -> play(row.id())));
@@ -191,6 +209,7 @@ public class DownloaderState implements State {
       busy = false;
       System.err.println("Could not load levels: " + e.getMessage());
     }
+
   }
 
   private void play(int id) {
