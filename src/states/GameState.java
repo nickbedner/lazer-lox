@@ -60,7 +60,7 @@ public class GameState implements State {
 
   private Sprite RingToggleMessage;
 
-  //Background Vars
+  // Background Vars
   private backGround bg;
 
   public GameState(App app, int level) {
@@ -156,7 +156,8 @@ public class GameState implements State {
       int clipW = side * 240 / 256;
       int clipH = side * 201 / 256;
 
-      RingToggleMessage.setPosition(clipX + clipW - RingToggleMessage.getWidth() / 2, clipY - RingToggleMessage.getHeight() / 4);
+      RingToggleMessage.setPosition(clipX + clipW - RingToggleMessage.getWidth() / 2,
+          clipY - RingToggleMessage.getHeight() / 4);
       RingToggleMessage.render(g2d);
       // Convert screen coordinates to centered game coordinates
       Rectangle laserClip = new Rectangle(clipX - app.getWidth() / 2, clipY - app.getHeight() / 2, clipW, clipH);
@@ -378,14 +379,12 @@ public class GameState implements State {
     for (Entity entity : entities) {
       if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5) {
         ((Blocker) ((LoxNode) entity)).ToggleSprite(false);
-      }
+      } else if (entity instanceof Sensor)
+        ((Sensor) entity).ToggleLock(true);
     }
 
     for (Entity entity : entities) {
-      if (entity instanceof Sensor)
-        ((Sensor) entity).ToggleLock(true);
-
-      else if (entity instanceof LaserBeam)
+      if (entity instanceof LaserBeam)
         ((LaserBeam) entity).recalculateCollision(entities);
     }
   }
@@ -426,7 +425,7 @@ public class GameState implements State {
   private void checkForWin() {
     WinChecker wc = new WinChecker(megaLaser, tunnelCount);
 
-    if (wc.checkWin(goalRing, rings)) {
+    if (wc.checkWin(goalRing, rings, entities)) {
       System.out.println("Level Complete!");
       winTimer = 1;
     }

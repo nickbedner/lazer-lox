@@ -7,6 +7,8 @@ import java.awt.RenderingHints;
 //import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class LaserBeam extends Entity {
   private static final float MAX_DISTANCE = 10000f;
@@ -109,8 +111,15 @@ public class LaserBeam extends Entity {
     float startX = getX();
     float startY = getY();
     float closest = MAX_DISTANCE;
+    float secondClosest = MAX_DISTANCE;
+    RingEntity secondHit = null;
 
     hitEntity = null;
+
+    if (!source.IsOn())
+      return;
+
+    Map<Blocker, Float> tunnels = new HashMap<>();
 
     // Loop through and find viable entities
     for (Entity entity : entities) {
@@ -140,22 +149,40 @@ public class LaserBeam extends Entity {
       if (hitDistance < 0)
         hitDistance = projection + offset;
 
-      if (hitDistance >= 0 && hitDistance < closest) {
-        if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5){
-          ((Blocker) ((LoxNode) entity)).ToggleSprite(true);
-        }
-        else if (!(entity instanceof LoxNode) || ((LoxNode) entity).GetType() > 0){
-          closest = hitDistance;
-          hitEntity = target;
+      if (hitDistance >= 0 && hitDistance < MAX_DISTANCE) {
+        if (entity instanceof LoxNode && ((LoxNode) entity).GetType() == 5) {
+          tunnels.put((Blocker) entity, hitDistance);
+        } else if (!(entity instanceof LoxNode) || ((LoxNode) entity).GetType() > 0) {
+          if (hitDistance < closest) {
+            secondClosest = closest;
+            secondHit = hitEntity;
+            closest = hitDistance;
+            hitEntity = target;
+          } else if (hitDistance < secondClosest) {
+            secondClosest = hitDistance;
+            secondHit = target;
+          }
         }
       }
+    }
+
+    // Mega lasers can pass through one blocker
+    if (source.GetType() == 3 && hitEntity instanceof LoxNode
+        && ((LoxNode) hitEntity).GetType() == 4) {
+      closest = secondClosest;
+      hitEntity = secondHit;
+    }
+
+    for (Map.Entry<Blocker, Float> tunnel : tunnels.entrySet()) {
+      if (tunnel.getValue() < closest)
+        tunnel.getKey().ToggleSprite(true);
     }
 
     endX = startX + dx * closest;
     endY = startY + dy * closest;
 
-    if (hitEntity instanceof Sensor){
-        ((Sensor)hitEntity).ToggleLock(false);
-      }
+    if (hitEntity instanceof Sensor) {
+      ((Sensor) hitEntity).ToggleLock(false);
+    }
   }
 }

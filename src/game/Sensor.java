@@ -48,7 +48,8 @@ public class Sensor extends RingEntity {
     this.activated = activated;
   }
 
-  public void ToggleLock(boolean isLocked){
+  public void ToggleLock(boolean isLocked) {
     locked = isLocked;
+    activated = !isLocked;
   }
 }

@@ -89,7 +89,11 @@ public class Blocker extends RingEntity implements LoxNode {
         sprite.setOpacity(ring_on ? 1.0f : 0.5f);
     }
 
-    public void ToggleSprite(boolean toggle){
+    public void ToggleSprite(boolean toggle) {
         useAlt = toggle;
+    }
+
+    public boolean isOpen() {
+        return useAlt;
     }
 }
