@@ -275,11 +275,7 @@ public class GameState implements State {
                 slot, 2, goalRing);
             break;
           case '3':
-            // node = new Laser(new
-            // Sprite(app.getTextureManager().getTexture("megaLasperPointer.png")), ring +
-            // 1, true,
-            // slot, type - '0', goalRing);
-            node = new Laser(new Sprite(app.getTextureManager().getTexture("lasperPointer.png")), ring + 1, true,
+            node = new Laser(new Sprite(app.getTextureManager().getTexture("MegaLaser.png")), ring + 1, true,
                 slot, 3, goalRing);
             megaLaser = true;
             break;
