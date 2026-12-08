@@ -21,13 +21,14 @@ public class backGround {
     private int timer = 0;
     private int maxTime = 10;
 
-
     public backGround(int width, int height) {
         this.width = width;
         this.height = height;
         try {
-            one = ImageIO.read(new File("assets/sprites/1Green.png"));
-            zero = ImageIO.read(new File("assets/sprites/0.png"));
+            String assetsPath = System.getProperty("lazerlox.assets", "assets");
+
+            one = ImageIO.read(new File(assetsPath + "/sprites/1Green.png"));
+            zero = ImageIO.read(new File(assetsPath + "/sprites/0.png"));
         } catch (IOException e) {
             System.err.println("Could not load background sprites: " + e.getMessage());
         }
@@ -38,25 +39,25 @@ public class backGround {
         timer++;
     }
 
-  public void render(Graphics2D g, int width, int height) {
-    //this.width = width;
-    //this.height = height;
-    g.setColor(Color.BLACK);
-    g.fillRect(0, 0, width, height);
-    for (int i = 0; i < width/10; i++) {
-        for (int j = 0; j < height/10; j++) {
-            if(timer >= maxTime) {
-                grid[i][j] = r.nextBoolean();
-            }
-            if(grid[i][j]) {
-                g.drawImage(one, i * 10, j * 10, null);
-            } else {
-                g.drawImage(zero, i * 10, j * 10, null);
+    public void render(Graphics2D g, int width, int height) {
+        // this.width = width;
+        // this.height = height;
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, width, height);
+        for (int i = 0; i < width / 10; i++) {
+            for (int j = 0; j < height / 10; j++) {
+                if (timer >= maxTime) {
+                    grid[i][j] = r.nextBoolean();
+                }
+                if (grid[i][j]) {
+                    g.drawImage(one, i * 10, j * 10, null);
+                } else {
+                    g.drawImage(zero, i * 10, j * 10, null);
+                }
             }
         }
+        if (timer >= maxTime) {
+            timer = 0;
+        }
     }
-    if(timer >= maxTime) {
-        timer = 0;
-    }
-  } 
 }
