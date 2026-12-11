@@ -110,7 +110,8 @@ public class WinChecker {
         // Check if all tunnels have been hit
         for (Entity entity : entities) {
             if (entity instanceof Blocker && ((Blocker) entity).GetType() == 5) {
-                if (!((Blocker) entity).isOpen())
+                //If a tunnel is ON and not open, lose immediately.
+                if (((LoxNode) entity).IsOn() && !((Blocker) entity).isOpen())
                     return false;
             }
         }

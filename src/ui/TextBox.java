@@ -10,7 +10,8 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
 public class TextBox extends Entity {
-  private String text;
+  private String rawText;
+  private String editText;
   private final int maxLength;
   private int width;
   private int height;
@@ -19,7 +20,8 @@ public class TextBox extends Entity {
 
   public TextBox(String text, int maxLength) {
     super(0, 0, 100.0f);
-    this.text = text;
+    this.rawText = text;
+    this.editText = "";
     this.maxLength = maxLength;
   }
 
@@ -38,7 +40,11 @@ public class TextBox extends Entity {
   }
 
   public String getText() {
-    return text;
+    return editText;
+  }
+
+  public String getTextRaw(){
+    return rawText;
   }
 
   public void setFocused(boolean focused) {
@@ -54,23 +60,33 @@ public class TextBox extends Entity {
   public void handleInput(InputManager input) {
     if (!focused)
       return;
-
     for (char character : input.getTypedText().toCharArray()) {
       if (character == 1) {
         // Ctrl+A selects the entire field
         selectAll = true;
       } else if (character == '\b') {
-        if (selectAll)
-          text = "";
-        else if (!text.isEmpty())
-          text = text.substring(0, text.offsetByCodePoints(text.length(), -1));
+        if (selectAll) {
+          rawText = "";
+          editText = "";
+        }
+        else if (!rawText.isEmpty()){
+          rawText = rawText.substring(0, rawText.offsetByCodePoints(rawText.length(), -1));
+          editText = "";
+        }
         selectAll = false;
       } else if (!Character.isISOControl(character) && character != '|') {
-        if (selectAll)
-          text = "";
+        if (selectAll) {
+          rawText = "";
+          editText = "";
+        }
         selectAll = false;
-        if (text.length() < maxLength)
-          text += character;
+        if (rawText.length() < maxLength) {
+          rawText += character;
+          //Removes all special characters from text
+          if (Character.isAlphabetic(character) || Character.isDigit(character) || character == '_'){
+            editText += character;
+          }
+        }
       }
     }
   }
@@ -93,16 +109,16 @@ public class TextBox extends Entity {
     FontMetrics fm = g.getFontMetrics();
     int x = bounds.x + 5;
     if (focused)
-      x -= Math.max(0, fm.stringWidth(text) - width + 12);
+      x -= Math.max(0, fm.stringWidth(rawText) - width + 12);
     int y = bounds.y + (height + fm.getAscent() - fm.getDescent()) / 2;
     if (focused && selectAll) {
       g.setColor(new Color(220, 232, 255));
-      g.fillRect(x, y - fm.getAscent(), fm.stringWidth(text), fm.getHeight());
+      g.fillRect(x, y - fm.getAscent(), fm.stringWidth(rawText), fm.getHeight());
     }
     g.setColor(new Color(29, 49, 118));
-    g.drawString(text, x, y);
+    g.drawString(rawText, x, y);
     if (focused && !selectAll) {
-      int caret = x + fm.stringWidth(text);
+      int caret = x + fm.stringWidth(rawText);
       g.drawLine(caret, y - fm.getAscent(), caret, y + fm.getDescent());
     }
     g.dispose();

@@ -166,9 +166,9 @@ public class LaserBeam extends Entity {
       }
     }
 
-    // Mega lasers can pass through one blocker
+    // Mega lasers can pass through one blocking node. Can be a blocker. Can be another laser emitter.
     if (source.GetType() == 3 && hitEntity instanceof LoxNode
-        && ((LoxNode) hitEntity).GetType() == 4) {
+        && ((LoxNode) hitEntity).GetType() != 5) {
       closest = secondClosest;
       hitEntity = secondHit;
     }
